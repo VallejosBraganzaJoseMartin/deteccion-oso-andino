@@ -354,6 +354,143 @@ La mejor época de E7 sobresale 0.009 sobre su meseta. Si eso fue suerte, E7 est
 - E7, aparte: 0.7441 con k = 3; RT-DETRv3 queda +0.0773.
 - No cambia la regla B ni D19. Detalle en `experimentos.md`, sección "Comprobación de las cajas por foto (pregunta 33, 2026-11-15)".
 
+## [2026-11-18] Protocolo de la evaluación final de la iteración 1 (D27)
+ 
+Escrito el 18 de noviembre de 2026, antes de tocar el conjunto de prueba y antes de pasar ningún modelo por las fotos de WCS. Queda fijado con el commit que añade esta ficha. Después de ese commit no se cambia: lo que no se pueda cumplir se declara.
+ 
+- **Contexto:**
+  - El modelado de la iteración 1 está cerrado (pregunta 33, 15 de noviembre). Modelos, umbrales y demás decisiones se fijaron sobre validación.
+  - La única instrucción vigente del director es la de su correo del 7 de octubre: dejar el conjunto de prueba exclusivamente al final, para reportar las métricas finales, sin usarlo antes para nada. En el mismo correo aprobaba entrenar con un dataset parecido y pedía dividirlo en 70/15/15 u 80/10/10. Desde el 16 de octubre, el director dejó las demás decisiones en manos del estudiante.
+  - El conjunto de prueba (578 fotos) no se ha usado para decidir nada. El 15 de septiembre, antes de entrenar ningún modelo, se corrió una validación sobre `test_inat.txt` solo para comprobar que Ultralytics leía la lista (260 imágenes, 190 cajas, cero descartes). No se tomó ninguna decisión con ella.
+  - WCS: las 462 fotos de oso andino se revisaron a ojo el 2 de octubre, con las cajas de LILA dibujadas. Ningún modelo se ha pasado por ellas.
+- **Alternativas consideradas:**
+  1. Usar el conjunto de prueba ahora, una sola vez, al cerrar la iteración 1, con este protocolo escrito antes.
+  2. Guardarlo hasta el final de la iteración 2.
+  3. Usarlo para elegir modelo o umbral. Es lo que la instrucción prohíbe: descartada.
+- **Decisión tomada:** la opción 1, con esta lectura de la instrucción.
+  - "El conjunto de prueba" es el 15 % de la división del dataset proxy: las 578 fotos de `images/test`. WCS no forma parte de esa división, pero se le aplica la misma lógica: se usa una sola vez, con reglas escritas antes y sin decidir nada con él.
+  - "Al final" es el final de los modelos que ese conjunto mide, es decir, de la iteración 1. Los modelos de la iteración 2 serán otros (ajustados con el material real) y se medirán con la prueba del material real, que tendrá su propio final. Esperar no haría más limpia la medida: solo la haría llegar más tarde.
+  - Para la iteración 2: el modelo, la época y el umbral se eligen con la validación del material real, nunca con la prueba del proxy ni con WCS. Lo que se aprenda en esta evaluación (por ejemplo, en el análisis de errores) puede orientar el diseño de la iteración 2, y se declara. Las 578 fotos de prueba no se usan para entrenar en la iteración 2, para poder medir con ellas, si hace falta, el modelo ajustado. Si WCS se usa en la iteración 2, deja de ser una evaluación externa para esa iteración.
+  - Se informa al director antes del paso 2 del orden de ejecución (punto 9). Si pide esperar, se espera: hasta ese paso, el conjunto de prueba sigue cerrado.
+  **1. Modelos y umbrales.** Trece modelos, todos fijados antes de hoy, cada uno con su umbral de validación. No se recalcula ningún umbral sobre prueba ni sobre WCS. La copia exacta, con todos los decimales de los archivos de origen, está en `docs/modelado/eval_final/umbrales_congelados.csv`.
+  | Modelo | `run_id` | Umbral B | Umbral A | Solo por recall | En validación | Archivo de origen |
+  |---|---|---|---|---|---|---|
+  | E1, YOLO26n, semilla 0 (aplicación) | `e1_n_deg0_s0` | 0.3629 | 0.4960 | 0.3629 | Cumple | septiembre |
+  | E1b, YOLO26n, semilla 1 | `e1b_n_deg0_s1` | 0.4608 | 0.6108 | 0.4608 | Cumple | septiembre |
+  | E3, YOLO26s, semilla 0 | `e3_s_deg0_s0` | 0.4037 | 0.4520 | 0.4037 | Cumple | septiembre |
+  | E3b, YOLO26s, semilla 1 | `e3b_s_deg0_s1` | 0.4305 | 0.7557 | 0.4305 | Cumple | septiembre |
+  | E4, YOLO26m, semilla 0 | `e4_m_deg0_s0` | 0.2559 | 0.4978 | 0.2559 | Cumple | septiembre |
+  | E4b, YOLO26m, semilla 1 | `e4b_m_deg0_s1` | 0.5009 | 0.6786 | 0.5009 | Cumple | septiembre |
+  | E7, YOLO26m, 200 épocas | `e7_m_deg0_s0` | 0.4552 | 0.7191 | 0.4552 | Cumple | `eval_e7` |
+  | E6, RT-DETRv3-R18, semilla 0 | `e6_rtdetrv3r18_s0` | 0.8420 | 0.8532 | 0.8420 | Cumple | `eval_e7` |
+  | E6b, RT-DETRv3-R18, semilla 1 | `e6b_rtdetrv3r18_s1` | 0.8213 | 0.8473 | 0.8213 | Cumple | `eval_e7` |
+  | COCO sin entrenar (clase `bear`) | `coco_n_sinentrenar` | 0.1688 | 0.0014 | inalcanzable | No alcanza el recall por imagen de 0.95 | `eval_coco_ablacion` |
+  | A1, solo ENA24, semilla 0 | `a1_n_ena24_s0` | 0.7380 | 0.4436 | 0.1931 | No cumple: falsas alarmas en iNaturalist | `eval_coco_ablacion` |
+  | A1b, solo ENA24, semilla 1 | `a1b_n_ena24_s1` | 0.6419 | 0.3294 | 0.1824 | No cumple: falsas alarmas en iNaturalist | `eval_coco_ablacion` |
+  | A2, solo iNaturalist, semilla 0 | `a2_n_inat_s0` | 0.0212 | inalcanzable | inalcanzable | Ninguna meta de recall alcanzable | `eval_coco_ablacion` |
+  - Archivos de origen: "septiembre" es `docs/modelado/umbral_opcion_b.csv`; los otros dos son el `umbral_opcion_b.csv` de `docs/modelado/eval_e7/` y de `docs/modelado/eval_coco_ablacion/`.
+  - Comprobado el 18 de noviembre con los tres archivos: E1 y E1b tienen el mismo umbral B en los tres, y E4 y E4b, en septiembre y en `eval_e7`. El umbral A del archivo de septiembre trae todos los decimales, porque salió de la versión 1 de `calcular_umbral.py`; aquí va redondeado hacia abajo a 4, como hace la versión 2. Para E6 y E6b se usa `eval_e7`; que repite a `eval_rtdetrv3` lo dice `experimentos.md`, y no se volvió a comprobar.
+  - **Umbral B:** la regla de D18 o, si el modelo no la cumple, el umbral más bajo que deja las falsas alarmas por debajo del 10 %. Es el umbral de todas las lecturas.
+  - **Umbral A:** la regla anterior a D18. Solo informativo.
+  - **Solo por recall:** la lectura de la ablación con el recall por imagen igualado (A1 y A1b, con E1 y E1b de referencia), como en validación.
+  - Quedan fuera E2 (rotación de 10°), que nunca pasó por la evaluación del umbral y es una ablación ya descartada (D16); los `last.pt` de A1 y A1b; y E0, que solo verificaba el pipeline.
+  - **Resultado principal: E1 en ENA24 de prueba, con el umbral 0.3629.**
+  **2. Conjuntos y particiones.**
+  - **Prueba del proxy:** 578 fotos, 313 con oso y 349 cajas.
+    - ENA24: 318 fotos. Con oso, 145 (59 de día y 86 de noche). Sin oso, 173 (62 de día y 111 de noche).
+    - iNaturalist: 260 fotos, 168 con oso y 92 sin oso.
+    - Son los conteos que el cuaderno de evaluación espera, tomados del informe de preparación.
+    - Particiones: global, ENA24 (la principal), iNaturalist, ENA24 de día y ENA24 de noche, con el mismo criterio de escala de grises que en validación.
+  - **WCS:** las 362 fotos clasificadas como "oso" y las 41 clasificadas como "sin oso" en `docs/wcs/revision_manual_wcs.csv`. Las 59 dudosas quedan fuera. Agrupaciones, a partir de `docs/wcs/wcs_oso_andino.csv` y `docs/wcs/wcs_descarga.csv`:
+    - ubicación de WCS (8);
+    - secuencia (40; 36 con alguna foto con oso);
+    - evento: ubicación y fecha del reloj de la cámara (13);
+    - color o escala de grises;
+    - día o noche por la hora del reloj de la cámara. La noche va de 18:00 a 05:59.
+  **3. Métricas.**
+  - **Prueba**, por modelo y partición:
+    - Con el umbral B: fotos con oso detectadas (recall por imagen) y falsas alarmas, con intervalo de Wilson del 95 %; precisión, recall y F1 de cajas (IoU ≥ 0.5).
+    - Sin umbral: mAP50 y mAP50-95 de pycocotools 2.0.11 con sus parámetros estándar (D26).
+    - Lo mismo con el umbral A, como información. La ablación, además, con el umbral solo por recall.
+  - **WCS**, por modelo, con el umbral B:
+    - Recall por imagen sobre las 362 fotos con oso y falsas alarmas sobre las 41 sin oso, con intervalo de Wilson. Es un intervalo optimista: trata como independientes fotos de una misma secuencia.
+    - Recall por secuencia: de las 36 secuencias con alguna foto con oso, en cuántas avisa el modelo en al menos una de esas fotos.
+    - Recall por evento: lo mismo con los 13 eventos.
+    - Tabla por ubicación, y las particiones de color o escala de grises y de día o noche. La noche, con 17 fotos como mucho, se reporta sin interpretar: WCS no mide la noche.
+    - Sin métricas de cajas: 255 de las 362 fotos con oso no tienen caja.
+  - El número de parámetros y la velocidad en CPU se reportan con lo ya medido. No se repiten sobre prueba la comprobación de las cajas por foto (pregunta 33) ni la velocidad: no dependen de prueba y no cambian ninguna lectura.
+  **4. Cómo se lee el resultado principal.**
+  - Metas de `criterios_exito_provisional.md` (apartado 1.1), leídas sobre ENA24 (D15):
+    - recall por imagen de 0.95 o más;
+    - recall de cajas de 0.90 o más;
+    - precisión de cajas de 0.70 o más;
+    - falsas alarmas por debajo del 10 % en los negativos de ENA24 y en los de iNaturalist, por separado;
+    - mAP50 de 0.85 o más (pycocotools, D26).
+  - Una meta se da por alcanzada si la estimación puntual la alcanza. El intervalo se reporta siempre. Si cruza la meta, se dice que con 145 fotos con oso (173 sin oso) no se puede afirmar con confianza.
+  - Se espera que el recall por imagen quede algo por debajo del de validación (0.955), porque en validación el umbral se eligió para dar justo eso. Se presenta así.
+  - Si E1 no alcanza alguna meta, se reporta tal cual y se discute en el capítulo 3. No se cambia nada: las métricas de la iteración 1 son preliminares (criterios, apartado 4).
+  **5. Cómo se leen las diferencias.**
+  - **mAP entre modelos, en prueba:** diferencias de mAP50-95 por debajo de 0.015 en global o de 0.03 por fuente no se interpretan. Con dos semillas se compara la media y se reporta el rango.
+  - **Arquitecturas:** media de E6 y E6b frente a media de E4 y E4b, en mAP50-95 global de pycocotools. Si la diferencia pasa de 0.015, queda por encima la de media más alta; si no, empatan. E7 se informa aparte.
+  - **Tamaños:** medias de nano (E1, E1b), small (E3, E3b) y medium (E4, E4b), con el mismo margen.
+  - **Por imagen** (recall por imagen y falsas alarmas): las diferencias entre modelos se describen, y no se declara ninguna si sus intervalos de Wilson se solapan.
+  - **Validación frente a prueba, en un mismo modelo:** se describe. Que prueba salga peor que validación es lo esperable y se reporta tal cual.
+  - **El modelo COCO y la ablación:** como en validación, con la regla B y, en la ablación, también con el umbral solo por recall. D21 no se revisa con estas cifras.
+  - **WCS:** las diferencias entre modelos solo se describen, no se declaran, porque las 403 fotos vienen de 13 eventos. No es criterio de éxito y se presenta aparte del proxy.
+  - Si iNaturalist vuelve a salir más difícil que ENA24, se discuten las dos hipótesis de `PLAN_FASES_SIGUIENTES.md` (sección 4).
+  **6. Lo que no se hace, salga lo que salga.**
+  - No se cambia ningún umbral ni ningún modelo. D19 se mantiene: E1 sigue siendo el modelo de la aplicación aunque otro dé más en prueba.
+  - No se reentrena nada ni se añade ningún modelo después de ver prueba.
+  - No se repite una corrida para mejorar una cifra.
+  **7. Controles, antes de leer nada de prueba.**
+  1. Las 578 fotos de prueba coinciden con los conteos del punto 2 (sección 3 del cuaderno de evaluación).
+  2. La parte de validación de la corrida nueva repite las anteriores. Con `calcular_umbral.py` versión 3, el umbral B de los 13 modelos sale igual que en la tabla del punto 1, con los mismos conteos en las cinco particiones que su archivo de origen. Y el mAP común de validación de los siete modelos de `eval_p33` repite su `map_comun.csv` con una diferencia de 0.0005 o menos.
+  3. RT-DETRv3 en el equipo local: antes de tocar prueba, el script vuelve a exportar validación con los `.pdparams` de E6 y E6b, y tiene que repetir la exportación hecha en GPU:
+     - la confianza máxima de cada una de las 598 fotos, con una diferencia de 0.001 o menos frente al archivo `<RUN_ID>_detecciones_val.csv.gz`;
+     - el mAP50-95 y el mAP50 globales de pycocotools, con 0.002 o menos frente a `eval_p33/map_comun.csv`.
+     Si no los repite, se detiene sin abrir prueba.
+  4. YOLO26 en el equipo local, solo para WCS: antes de WCS, cada modelo pasa por las 598 fotos de validación en CPU y tiene que repetir, con 0.001 o menos, la confianza máxima de cada foto del `umbral_imagenes.csv` de la evaluación de donde sale su umbral.
+  5. WCS: la revisión a ojo tiene que dar 362 fotos con oso, 41 sin oso y 59 dudosas.
+  Sobre las tolerancias de los controles 3 y 4: el 7 de octubre, la CPU repitió la confianza máxima de la GPU con una diferencia de 0.0003 en 100 fotos. El mAP tiene algo más de margen porque suma miles de cajas de confianza baja, cuyo orden puede cambiar por diferencias numéricas mínimas. Las dos tolerancias quedan muy por debajo de cualquier diferencia que cambie una lectura (0.015).
+  **8. Si algo falla.**
+  - **Un control no pasa:** no se lee prueba hasta explicarlo.
+    - Si la causa es técnica (un archivo equivocado, un error de código), se corrige, se repite la misma corrida y se declara.
+    - Si la causa es del entorno de Kaggle, no se puede evitar y es pequeña (confianzas que cambian en el cuarto decimal), se usa igual el umbral de la tabla y se declara. Si es grande, no se lee prueba hasta entenderla.
+  - **RT-DETRv3 no repite la GPU en el equipo local:** se exporta en Kaggle con el mismo camino que validación (evaluación de PaddleDetection con los `.pdparams` y la misma conversión), con el mismo control.
+  - **Un modelo de YOLO26 no repite la GPU en el equipo local:** su evaluación en WCS se hace en Kaggle, con GPU y el mismo control.
+  - **Falta el archivo de pesos de un modelo:** queda fuera y se declara; los demás siguen.
+  - **Una corrida se corta después de producir cifras de prueba:** se repite igual y se reportan las de la corrida completa. Si difieren de las ya vistas, se declaran las dos.
+  - **Un error de cálculo descubierto después de leer prueba:** se corrige el código, se recalcula con las mismas detecciones y se declara la corrección.
+  **9. Orden de ejecución, una sola vez.**
+  0. Commit de esta ficha y de `umbrales_congelados.csv`. Aviso al director.
+  1. Código, probado con datos sintéticos antes de tocar prueba: `calcular_umbral.py` versión 3, la exportación local de RT-DETRv3, el script de WCS, el cuaderno de evaluación versión 5 (que no muestra en pantalla las cifras de prueba; quedan en los archivos) y `listar_errores.py` con `--conjunto`.
+  2. RT-DETRv3 en el equipo local, primero E6 y después E6b: el control de validación y, si pasa, prueba y WCS.
+  3. Subir las detecciones de prueba de RT-DETRv3 a `rtdetrv3deteccionoso`, en una versión nueva.
+  4. Cuaderno de evaluación en Kaggle con `EVALUAR_PRUEBA = True` y los 13 modelos.
+  5. `calcular_umbral.py` versión 3: primero solo los controles. Si pasan, la lectura de prueba, empezando por el resultado principal.
+  6. WCS en el equipo local: control y después la lectura.
+  7. Análisis de errores sobre prueba (actividad 3.11), con el mismo método que en validación.
+  **10. Otras decisiones de este protocolo.**
+  - **El 92.6 % de [4] (pregunta 9).**
+    - El estudio que el anteproyecto numera [4] es el [36] del marco teórico: Li et al., WildMDT-YOLO, una variante de YOLOv8n con convoluciones deformables, entrenada con 8 500 imágenes de Caltech Camera Traps de 10 especies (Tabla 3 y apartado 1.6.5).
+    - Su 92.6 % de mAP@0.5 no es meta de la iteración 1 y no se compara con sus cifras: es otro dataset, con otras especies y varias clases, y la nota de la Tabla 3 ya advierte que esas cifras no son comparables entre sí. En el capítulo 3 se cita como contexto.
+    - Para la iteración 2 queda como dicen los criterios de éxito: una referencia, con cautela.
+    - Atención: Du et al. [41] reporta también un 92.6 % de mAP@0.5, con otro modelo (YOLO11-APS) y otro dataset. No hay que confundirlos.
+  - **Opcionales (entre ellos, la pregunta 30).** No se hacen, y se declaran como limitaciones:
+    - evaluar los `last.pt` de A1 y A1b, porque no cambiarían D21;
+    - buscar la causa de la diferencia del control de mAP50 en la ablación, porque no afecta al recall por imagen ni a las falsas alarmas;
+    - medir la velocidad en un formato común, porque no toca prueba.
+  - **WCS (pregunta 29, como evaluación externa).** Entra como actividad 3.12, con las reglas de los puntos 2 a 8. Su uso como plan B de la iteración 2 sigue abierto.
+  - **Detecciones de RT-DETRv3 sobre prueba y WCS.**
+    - Se exportan en el equipo local, con `venv_paddle`, con un script hecho a partir de `medir_velocidad_cpu_rtdetrv3.py`.
+    - Usan los mismos pesos, el preproceso oficial del `TestReader` y el posproceso de 300 cajas por foto. Las cajas se recortan al borde y se guardan las de confianza ≥ 0.001, como en la exportación de validación.
+    - Kaggle queda como plan B.
+- **Consecuencias:**
+  - Las cifras de prueba y de WCS miden de forma limpia los modelos de la iteración 1, porque nada de lo que se mida se usa para elegirlos.
+  - Usar el conjunto de prueba no se puede deshacer. Si aparece algo que este protocolo no previó, se resuelve sin mirar las cifras de prueba cuando se pueda, y se declara.
+  - Costo: unos 37 minutos de CPU por modelo de RT-DETRv3 (validación, prueba y WCS, a 1.41 s por foto), unos minutos por modelo de YOLO26 en WCS y una corrida del cuaderno en Kaggle.
+  - Cierra la pregunta 9 y la 30 (descartada), y la parte de evaluación externa de la 29.
+
 ---
 ## Decisiones operativas
 
