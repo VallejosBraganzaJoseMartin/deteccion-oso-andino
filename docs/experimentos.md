@@ -128,6 +128,8 @@ RT-DETRv3 tiene su propio apartado en el plan (2.3, límite de dos días, D9) y 
 
 > **Revisión 2026-11-18.** La evaluación final sobre prueba la fija la ficha D27, que entró en git con el commit `95f5d13` antes de tocar prueba. Fija 13 modelos con los umbrales B de validación congelados en `docs/modelado/eval_final/umbrales_congelados.csv`, las metas y su lectura, los márgenes, los controles y la evaluación externa con WCS. Si algo de esta sección contradice a D27, manda D27. En particular, ya no se valida con Ultralytics sobre prueba (sustituye al segundo punto de esta sección): las métricas de prueba salen del cuaderno de evaluación y de `calcular_umbral.py` versión 3, igual que las de validación, y el mAP es el de pycocotools (D26).
 
+> **Revisión 2026-11-20.** La exportación local de RT-DETRv3 no pasó con E6 su control de validación (D27, punto 7.3), así que, por el punto 8 de D27, las detecciones de RT-DETRv3 sobre prueba y WCS se exportan en Kaggle, por el mismo camino que la validación y con el mismo control (detalle al final de la parte 2).
+
 ### 1.7 Qué se anota por corrida
 
 Fecha, ID, modelo y pesos de partida, argumentos que difieren del protocolo, versión de Ultralytics y GPU, optimizador elegido por `auto`, tiempo total y por época, época del mejor `best.pt` según Ultralytics, métricas sobre validación (global y por fuente), ruta de los pesos y del `results.csv`, y cualquier aviso que imprimiera el entrenamiento. Las métricas sobre prueba se añaden solo al cerrar el modelo.
@@ -1011,6 +1013,30 @@ GPU consumida en RT-DETRv3: unas 4 horas hasta el lanzamiento de E6 (entorno, E6
     - archivos de origen que no se encuentran.
     Con `--aceptar-diferencias` y `--permitir-ausentes` sigue, y lo deja escrito.
 - **Hallazgo:** la confianza máxima por foto de validación (4 decimales) cambia 0.0001 entre el entorno de septiembre y el del 15 de noviembre en E1b (2 fotos), E4 (1) y E4b (1). E1 no cambia, y la ablación (2 de octubre) repite septiembre. No cambió ningún umbral ni ningún conteo. El control 2 lo informa, y solo se detiene si cambia un umbral o un conteo (D27, punto 8).
+- **El conjunto de prueba sigue sin tocarse.**
+
+### Evaluación final: exportación local de RT-DETRv3 (2026-11-20)
+
+- **Herramienta:** `scripts/exportar_rtdetrv3.py` versión 1, en el equipo local (AMD Ryzen 5 3600, Windows) con el Python 3.12.9 de `venv_paddle`: PaddlePaddle 3.3.0 para CPU, numpy 1.26.4, OpenCV 4.5.5, pandas 3.0.6 y pycocotools 2.0.11. Código oficial en el commit `349e7d9`, con el parche de D24, que no actúa al detectar. 8 hilos.
+- **Qué hace:** antes de cargar la red, comprueba las fotos y los archivos de referencia; después exporta validación en CPU y aplica el control 7.3 de D27; solo si pasa, exporta prueba y WCS, sin calcular ninguna métrica. La conversión es la de la sección 7 de `rtdetrv3_entrenar.ipynb`.
+- **Pruebas antes de entregarlo** (Linux, Python 3.12.13, Paddle 3.3.0 para CPU y las 67 versiones):
+  - Datos sintéticos, con una "exportación de GPU" hecha con `tools/eval.py` y la conversión del cuaderno: la corrida completa, la reanudación tras un corte, `--solo-control`, `--sobrescribir` y los caminos de fallo, que se detienen sin abrir prueba. La exportación del script repite la de `tools/eval.py` con 0.000003 o menos.
+  - Archivos reales: las exportaciones de GPU de E6 y E6b (156 160 y 178 231 filas, cuya confianza máxima por foto repite `eval_p33/umbral_imagenes.csv`), `map_comun.csv`, `umbrales_congelados.csv` y las tablas de WCS (462 fotos).
+- **Corrida con E6** (20 de noviembre, 14:44):
+  - Comprobaciones previas: 598 fotos de validación (338 de ENA24 y 260 de iNaturalist, 326 con oso y 351 cajas), 578 de prueba (solo por el nombre) y 462 de WCS. La exportación de GPU, evaluada por el script, repite `map_comun.csv` exactamente (0.830843 y 0.961638).
+  - Validación: 598 fotos en 17.2 minutos (mediana de 1.71 s por foto), todas con 300 cajas y del mismo tamaño que con PIL.
+
+| Control (D27, punto 7.3) | Resultado | Límite | Lectura |
+|---|---|---|---|
+| Confianza máxima por foto, CPU frente a GPU | Mediana 0.000001, p99 0.000325, máxima 0.001270 (`ena24_9599.jpg`: 0.899394 en GPU y 0.898124 en CPU). 12 fotos por encima de 0.0001 y 1 por encima de 0.001 | 0.001 | No repite |
+| mAP50-95 global (pycocotools) | 0.8309 frente a 0.8308 (+0.00001) | 0.002 | Repite |
+| mAP50 global | 0.9617 frente a 0.9616 (+0.00006) | 0.002 | Repite |
+
+- **Informativo:** ENA24, 0.8319 y 0.9735 (0.8318 y 0.9734); iNaturalist, 0.8293 y 0.9508 (iguales). Filas con confianza ≥ 0.001: 156 159 en CPU y 156 160 en GPU. Con el umbral congelado (0.8420), ninguna foto cambia de decisión.
+- **Fin de la corrida:** el script se detuvo sin abrir prueba ni WCS (código de salida 1), y E6b, encadenada con `if ($LASTEXITCODE -eq 0)`, no arrancó.
+- **Lectura:** la exportación en CPU repite el mAP, pero no la confianza de cada foto con la tolerancia fijada. La causa más probable son las diferencias numéricas entre la CPU y la GPU: la mediana es 0.000001 y solo la cola se aparta. El 7 de octubre, con 100 fotos, el máximo había sido 0.0003. No apunta a un error de código: con las dos exportaciones hechas en CPU, el script repite con 0.000003 o menos.
+- **Decisión** (nota del 20 de noviembre en D27): por el punto 8, E6 y E6b se exportan en Kaggle, por el mismo camino que la validación y con el mismo control.
+- **Archivos:** `docs/modelado/eval_final/rtdetrv3/e6_rtdetrv3r18_s0_detecciones_val_cpu.csv.gz`, `_control_val.csv` y `_exportacion.txt`.
 - **El conjunto de prueba sigue sin tocarse.**
 
 ---

@@ -72,10 +72,14 @@ Hecha por el estudiante el 2 de octubre con las categorías del protocolo de ano
 | **Total** | **362** | **41** | **59** | **462** |
 
 - **Criterios coincidentes:** ninguna foto con caja de LILA quedó como "sin oso" y ninguna "vacía según LILA" quedó como "oso". Las 111 cajas de LILA se revisaron a ojo y ninguna está fuera del oso.
-- **Cobertura:** 36 de las 40 secuencias y las 8 cámaras tienen al menos una foto con oso.
-- **Dos cámaras por estación:** cada ubicación tiene dos códigos de despliegue (por ejemplo, d0021 y d0022 en la 3430). Marcan temperaturas distintas y llevan números de cámara distintos (315 y 370).
-- **Etiquetas por evento de estación:** las 4 secuencias sin ningún oso son de la cámara d0021 de la estación 3430. A esas mismas horas, la otra cámara (d0022) fotografió osos. En una de esas secuencias, la d0021 aparece movida e inclinada hacia el cielo, probablemente por uno de los osos. Lo más probable es que la etiqueta se pusiera al evento de la estación y no a cada cámara.
+- **Cobertura:** 35 de las 40 secuencias y las 8 cámaras tienen al menos una foto con oso. (Corregido el 20 de noviembre de 2026: decía 36; ver la nota al final de esta sección.)
+- **Etiquetas por evento de estación:** las 5 secuencias sin ningún oso son de una cámara que no lo vio mientras la otra de su estación sí.
+  - Cuatro son de la cámara d0021 de la estación 3430. A esas mismas horas, la otra cámara (d0022) fotografió osos. En una de esas secuencias, la d0021 aparece movida e inclinada hacia el cielo, probablemente por uno de los osos.
+  - La quinta, `bol-020-d0017-22` (estación 3429), son 10 fotos de las 15:59:58 a las 16:00:08, justo después de una secuencia de la misma cámara con osos: 4 dudosas y 6 sin oso. A esa misma hora, la otra cámara (d0018) fotografió osos.
+  - Lo más probable es que la etiqueta se pusiera al evento de la estación y no a cada cámara.
 - **Incidencia:** al clasificar se crearon 37 copias "- Copy.jpg" en `oso`. Se borraron antes del registro final. `registrar_revision.py` no detecta duplicados.
+
+- **Nota del 20 de noviembre de 2026:** `descargar_wcs.py` ordena la tabla por ubicación, fecha, hora, secuencia y foto, pero crea las copias secuencia por secuencia y asigna sus nombres por posición. Dos secuencias pasan de las 15:59 a las 16:00, así que la columna `copia_revision` de `wcs_descarga.csv` quedó corrida en 48 filas de tres secuencias de la estación 3429 (`bol-020-d0017-22`, `bol-020-d0018-3` y `bol-020-d0018-6`). Las copias están bien nombradas, así que la revisión se une a las fotos originales por los campos del nombre de la copia. Con esa unión no cambian la tabla de arriba ni los totales; solo el número de secuencias con oso (35, no 36).
 
 ## 7. Usos posibles (a decidir con el director)
 
@@ -92,7 +96,7 @@ En `docs/wcs/`:
 - `wcs_oso_andino.csv`: una fila por foto, con URL, campos de WCS y cajas.
 - `wcs_secuencias.csv`: una fila por secuencia.
 - `wcs_resumen.txt`: la salida de `explorar_wcs.py`.
-- `wcs_descarga.csv`: formato, tamaño, escala de grises y nombre de la copia de revisión de cada foto.
+- `wcs_descarga.csv`: formato, tamaño, escala de grises y nombre de la copia de revisión de cada foto. La columna del nombre de la copia (`copia_revision`) está corrida en 48 filas: ver la nota de la sección 6.
 - `revision_manual_wcs.csv`: la clasificación a ojo.
 
 Fuera de git: `data/raw/wcs/`, `data/revisar/wcs/` y `data/wcs_mosaicos/` (50 hojas, una por secuencia).

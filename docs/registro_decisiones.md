@@ -373,6 +373,7 @@ Escrito el 18 de noviembre de 2026, antes de tocar el conjunto de prueba y antes
   - Para la iteración 2: el modelo, la época y el umbral se eligen con la validación del material real, nunca con la prueba del proxy ni con WCS. Lo que se aprenda en esta evaluación (por ejemplo, en el análisis de errores) puede orientar el diseño de la iteración 2, y se declara. Las 578 fotos de prueba no se usan para entrenar en la iteración 2, para poder medir con ellas, si hace falta, el modelo ajustado. Si WCS se usa en la iteración 2, deja de ser una evaluación externa para esa iteración.
   - Se informa al director antes del paso 2 del orden de ejecución (punto 9). Si pide esperar, se espera: hasta ese paso, el conjunto de prueba sigue cerrado.
   **1. Modelos y umbrales.** Trece modelos, todos fijados antes de hoy, cada uno con su umbral de validación. No se recalcula ningún umbral sobre prueba ni sobre WCS. La copia exacta, con todos los decimales de los archivos de origen, está en `docs/modelado/eval_final/umbrales_congelados.csv`.
+  
   | Modelo | `run_id` | Umbral B | Umbral A | Solo por recall | En validación | Archivo de origen |
   |---|---|---|---|---|---|---|
   | E1, YOLO26n, semilla 0 (aplicación) | `e1_n_deg0_s0` | 0.3629 | 0.4960 | 0.3629 | Cumple | septiembre |
@@ -491,6 +492,11 @@ Escrito el 18 de noviembre de 2026, antes de tocar el conjunto de prueba y antes
   - Costo: unos 37 minutos de CPU por modelo de RT-DETRv3 (validación, prueba y WCS, a 1.41 s por foto), unos minutos por modelo de YOLO26 en WCS y una corrida del cuaderno en Kaggle.
   - Cierra la pregunta 9 y la 30 (descartada), y la parte de evaluación externa de la 29.
 
+  
+**Nota del 2026-11-20.** La decisión no cambia. Se declaran dos cosas, como pide el punto 8.
+- **RT-DETRv3 no repitió la GPU en el equipo local.** `scripts/exportar_rtdetrv3.py` exportó en CPU la validación de E6. El mAP repitió `eval_p33/map_comun.csv` (+0.00001 en mAP50-95 y +0.00006 en mAP50), pero la confianza máxima de una foto, `ena24_9599.jpg`, se apartó 0.00127 de la exportación de GPU, por encima de 0.001. Otras 11 fotos pasan de 0.0001 sin llegar a 0.001, y ninguna cambia de decisión con el umbral 0.8420. El script se detuvo sin abrir prueba ni WCS. La causa más probable son las diferencias numéricas entre la CPU y la GPU (la diferencia mediana es 0.000001), no un error de código. Se aplica el punto 8: la exportación de RT-DETRv3 sobre prueba y WCS se hace en Kaggle, por el mismo camino que la validación y con el mismo control. Decisión del estudiante: tampoco E6b se exporta en local, para que las dos semillas salgan del mismo camino que su validación, de donde vienen sus umbrales. El punto 8 habla de la exportación de RT-DETRv3, no de un modelo.
+- **WCS tiene 35 secuencias con alguna foto con oso, no 36** (puntos 2 y 3). El 36 salió de la columna `copia_revision` de `docs/wcs/wcs_descarga.csv`, que `descargar_wcs.py` dejó corrida en 48 filas de tres secuencias (error de código del 2 de octubre). Unidas por el nombre de cada copia, que sí es correcto, son 35 de 40. La regla no cambia: el recall por secuencia se calcula sobre las secuencias con alguna foto con oso. Las fotos (362, 41 y 59), los 13 eventos y las 8 ubicaciones tampoco cambian.
+
 ---
 ## Decisiones operativas
 
@@ -552,3 +558,5 @@ Decisiones de menor alcance, registradas para trazabilidad. Ninguna requiere jus
 | 2026-11-18 | D27 queda fijada con el commit `95f5d13` (18 de noviembre, 16:22:17 −05:00), antes de tocar prueba | La fecha del commit prueba que el protocolo es anterior a la evaluación | Ninguno |
 | 2026-11-18 | `calcular_umbral.py` versión 3 se niega a sobrescribir sus salidas y a calcular umbrales sobre prueba | La versión 2 reemplazaba `umbral_opcion_b.csv` sin avisar y podía reescribir un archivo de origen de D27 | Ninguno |
 | 2026-11-18 | En el control 2 de D27, una diferencia de 0.0001 en la confianza máxima de una foto se informa, pero solo detiene la lectura si cambia un umbral o un conteo; seguir con diferencias del entorno o con modelos ausentes exige una opción explícita que queda escrita en la salida | Entre septiembre y noviembre ya cambia en 1 o 2 fotos sin mover nada | Ninguno |
+| 2026-11-20 | La exportación de RT-DETRv3 sobre prueba y WCS se hace en Kaggle para E6 y E6b, por el mismo camino que la validación (D27, punto 8). E6b no se exporta en local | E6 no pasó en CPU el control 7.3 (0.00127 en una foto). Así las dos semillas salen del mismo camino que su validación | Ninguno |
+| 2026-11-20 | En WCS, la revisión a ojo se une a las fotos originales por los campos del nombre de la copia, no por la columna `copia_revision` | La columna está corrida en 48 filas por un error de `descargar_wcs.py` | Ninguno |
