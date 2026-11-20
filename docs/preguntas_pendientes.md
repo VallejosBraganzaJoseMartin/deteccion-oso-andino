@@ -2,7 +2,7 @@
 
 Listado y seguimiento de dudas, preguntas de investigación, requerimientos por clarificar y bloqueantes.
 
-Última actualización: 15 de noviembre de 2026, al cerrar la conversación de la pregunta 33.
+Última actualización: 18 de noviembre de 2026, al cerrar la conversación del protocolo D27.
 
 ---
 
@@ -18,7 +18,6 @@ Estados posibles: Pendiente, En curso, Resuelta, Descartada. El 16 de octubre hu
 | 4 | ¿Existe una tabla que asocie el código de cada cámara con sus coordenadas? La aplicación debe mostrar ese dato y no viene en los archivos | Logística | Pendiente | Prefectura | |
 | 6 | ¿Quién asume la logística tras la renuncia del ingeniero y hay una fecha estimada? | Logística | En curso | Estudiante / Asesor | La gestión la lleva el estudiante con el asesor, ante la Prefectura. Sin fecha: depende del oficio y de la respuesta |
 | 7 | ¿Cuántas imágenes se esperan y en qué proporción de día y noche? Sin ese dato, las metas de la iteración 2 son una conjetura | Metodología | Pendiente | Prefectura | |
-| 9 | ¿Se mantiene el 92.6 % de mAP de la referencia [4] como rendimiento mínimo esperado, sabiendo que proviene de un dataset mayor y de otras especies? | Metodología | Pendiente | Estudiante | Decidir en el protocolo de la evaluación final (D27) cómo se presenta. No es comparable con la iteración 1 |
 | 10 | ¿Qué precisión mínima le resulta tolerable a quien revisará el material con la aplicación? | Metodología | Pendiente | Prefectura / Asesor | Debería responderlo quien revisa el material a mano |
 | 13 | El proxy no tiene imágenes vacías de cámara trampa, que en el material real son la mayoría | Técnica | Pendiente | Estudiante | El material de la Prefectura traerá vacías reales. WCS (29) queda como alternativa si no llega |
 | 16 | ¿Vale la pena una segunda pasada sobre las 111 imágenes marcadas como duda? | Técnica | Pendiente | Estudiante | Opcional, solo si sobra tiempo |
@@ -27,8 +26,7 @@ Estados posibles: Pendiente, En curso, Resuelta, Descartada. El 16 de octubre hu
 | 20 | ¿Un modelo entrenado con imágenes CC BY-NC hereda la restricción de uso no comercial? | Legal / Redacción | Pendiente | Director / asesoría legal | No es una decisión técnica: la delegación no la resuelve. No afecta al uso académico. La licencia de ENA24 (CDLA-Permissive-1.0) no impone restricciones sobre los resultados, así que la duda se limita a las fotos CC BY-NC de iNaturalist |
 | 27 | ¿Hay tapir de montaña, ganado oscuro o perros en la zona de las cámaras? En validación son los negativos que más falsas alarmas dan | Datos | Pendiente | Prefectura (Andrés Laguna) | Si los hay, incluirlos como negativos en la iteración 2 |
 | 28 | ¿El Kaggle Dataset `deteccionoso` y el repositorio son privados? Si alguno es público, se publican imágenes y hacen falta los avisos de licencia | Legal | Pendiente | Estudiante | Las 80 imágenes de `docs/preparacion_datos/muestra_cajas` entran en git |
-| 29 | ¿Se usan las fotos de oso andino de WCS Camera Traps (362 con oso, 41 sin oso y 59 dudosas; Bolivia, 8 cámaras, 13 combinaciones de cámara y día)? Como evaluación externa de la iteración 1, como plan B de la iteración 2, o ambas | Metodología / Datos | Pendiente | Estudiante | Decidir en el protocolo de la evaluación final si entra como evaluación externa: es la única medida disponible con oso andino en cámara trampa y con cámaras nuevas. El plan B pierde peso si llega el material de la Prefectura. Detalle en `docs/wcs/informe_wcs_oso_andino.md` |
-| 30 | En el control de mAP50 del 2 de octubre, la ablación difiere del mAP50 de Ultralytics más que YOLO26 (hasta 0.035). ¿Por qué? | Técnica | Pendiente | Estudiante | Opcional. Decidir en el protocolo si se explica antes de tocar prueba o se descarta. No afecta al recall por imagen ni a las falsas alarmas |
+| 29 | ¿Se usan las fotos de oso andino de WCS Camera Traps (362 con oso, 41 sin oso y 59 dudosas; Bolivia, 8 cámaras, 13 combinaciones de cámara y día)? Como evaluación externa de la iteración 1, como plan B de la iteración 2, o ambas | Metodología / Datos | En curso | Estudiante | 18 nov (D27): entra como evaluación externa de la iteración 1 (actividad 3.12), con los umbrales de validación y por imagen, secuencia, evento y ubicación. Queda abierto el plan B, que pierde peso si llega el material de la Prefectura. Detalle en `docs/wcs/informe_wcs_oso_andino.md` |
 | 34 | Si llega material de otras zonas de Imbabura además de Angochagua, ¿cómo se usa? | Metodología | Pendiente | Estudiante | Nueva (15 nov). Idea para decidir al recibirlo: entrenar con todo y reservar cámaras de Angochagua para prueba, para que las métricas finales sean del lugar del título (relacionada con la 19) |
 
 ## Resueltas
@@ -51,6 +49,8 @@ Estados posibles: Pendiente, En curso, Resuelta, Descartada. El 16 de octubre hu
 | 24 | ¿Se acepta YOLO26n (E1) como modelo de la aplicación? | Metodología | 15 nov | Se mantiene (D19): empata en la métrica principal, cumple la meta de velocidad (52 ms por foto) y no necesita otro Python. RT-DETRv3 tarda 1.41 s por foto en la misma CPU |
 | 25 | ¿Se acepta la desviación de haber descartado la rotación prometida en el anteproyecto? | Metodología / Redacción | 15 nov | Se mantiene y se declara (D16) |
 | 31 | ¿Se acepta RT-DETRv3 con la configuración adaptada a dos T4 (lote total 8, 100 épocas, pesos COCO y el parche para lotes sin cajas)? | Metodología | 15 nov | Se mantiene (D22 a D24) y se declaran las desviaciones |
+| 9 | ¿Se mantiene el 92.6 % de mAP de la referencia [4] como rendimiento mínimo esperado? | Metodología | 18 nov | No es meta de la iteración 1 ni se compara con sus cifras; en el capítulo 3 va como contexto (D27). El [4] del anteproyecto es el [36] del marco (Li et al., WildMDT-YOLO: 8 500 imágenes de Caltech Camera Traps con 10 especies). Du et al. [41] también da 92.6 %: no confundirlos. Para la iteración 2 queda como referencia, con cautela |
+| 30 | En el control de mAP50 del 2 de octubre, la ablación difiere del mAP50 de Ultralytics más que YOLO26. ¿Por qué? | Técnica | 18 nov | Descartada en D27: no afecta al recall por imagen ni a las falsas alarmas. Se declara como limitación |
 
 ## Notas sobre preguntas que cambiaron de forma
 
@@ -69,3 +69,5 @@ La pregunta 31 perdió su segunda parte el 6 de octubre: con E6 y E6b terminadas
 La pregunta 26 se cerró el 7 de octubre con E7 y las reglas de la ficha D25. La pregunta 33 nació el mismo día, al revisar si el resultado de RT-DETRv3 era el esperado.
 
 El 15 de noviembre se cerraron ocho preguntas metodológicas que ya tenían una decisión registrada (5, 8, 18, 21, 23, 24, 25 y 31), además de la 33. Se cierran con la decisión del estudiante, tomada con la delegación del director; si el director o el tribunal plantean otra cosa, se reabren. Las de material (1 a 4, 6, 7, 10 y 27) pasan a tener a la Prefectura de Imbabura como fuente. Se añadió la 34.
+
+El 18 de noviembre, con D27, se cerraron la 9 y la 30 (esta, descartada), y la parte de evaluación externa de la 29, que sigue abierta por el plan B.

@@ -126,6 +126,8 @@ RT-DETRv3 tiene su propio apartado en el plan (2.3, límite de dos días, D9) y 
 
 > **Revisión 2026-11-15.** La comprobación de las cajas por foto (pregunta 33) se hizo: con k = 3, RT-DETRv3 sigue 0.080 por encima de YOLO26m en mAP50-95 global, así que la comparación de arquitecturas se reporta con el mAP estándar de pycocotools (detalle al final de la parte 2). Desde la versión 4, el cuaderno guarda además todas las detecciones de los modelos de Ultralytics desde 0.001 (`detecciones_completas.csv.gz`). `umbral_detecciones.csv.gz` sigue guardando solo las de confianza ≥ 0.01, y con él no se puede repetir el mAP del cuaderno.
 
+> **Revisión 2026-11-18.** La evaluación final sobre prueba la fija la ficha D27, que entró en git con el commit `95f5d13` antes de tocar prueba. Fija 13 modelos con los umbrales B de validación congelados en `docs/modelado/eval_final/umbrales_congelados.csv`, las metas y su lectura, los márgenes, los controles y la evaluación externa con WCS. Si algo de esta sección contradice a D27, manda D27. En particular, ya no se valida con Ultralytics sobre prueba (sustituye al segundo punto de esta sección): las métricas de prueba salen del cuaderno de evaluación y de `calcular_umbral.py` versión 3, igual que las de validación, y el mAP es el de pycocotools (D26).
+
 ### 1.7 Qué se anota por corrida
 
 Fecha, ID, modelo y pesos de partida, argumentos que difieren del protocolo, versión de Ultralytics y GPU, optimizador elegido por `auto`, tiempo total y por época, época del mejor `best.pt` según Ultralytics, métricas sobre validación (global y por fuente), ruta de los pesos y del `results.csv`, y cualquier aviso que imprimiera el entrenamiento. Las métricas sobre prueba se añaden solo al cerrar el modelo.
@@ -984,5 +986,31 @@ GPU consumida en RT-DETRv3: unas 4 horas hasta el lanzamiento de E6 (entorno, E6
 - E7 tiene una sola semilla.
 
 **Archivos:** `docs/modelado/eval_p33/` (las salidas del cuaderno versión 4, `cajas_por_foto.csv` y `salida_cajas_por_foto.txt`).
+
+### Evaluación final: protocolo y primer script (2026-11-18)
+ 
+- **Protocolo:** ficha D27 en `registro_decisiones.md`, escrita y en git antes de tocar prueba (commit `95f5d13`, 18 de noviembre a las 16:22:17 −05:00, con `docs/modelado/eval_final/umbrales_congelados.csv`).
+  - 13 modelos (sin E2), cada uno con su umbral B de validación, copiado por script de los tres `umbral_opcion_b.csv` de origen (septiembre, `eval_coco_ablacion` y `eval_e7`).
+  - Comprobado al copiarlos: E1, E1b, E4 y E4b tienen el mismo umbral en todos los archivos donde aparecen.
+  - Resultado principal: E1 en ENA24 de prueba con 0.3629.
+  - Decide además: WCS como evaluación externa, el 92.6 % de [4] solo como contexto, los opcionales descartados y RT-DETRv3 exportado en el equipo local.
+- **`calcular_umbral.py` versión 3:** el modo de la evaluación final, con los controles del punto 7 de D27. Pruebas:
+  - Con los archivos de validación de septiembre, de la ablación y de `eval_p33`, la versión 2 repite exactamente los tres `umbral_opcion_b.csv` de origen (en septiembre solo cambia el redondeo del umbral A, como se esperaba). La versión 3, en el modo de la versión 2, repite byte a byte las salidas y la pantalla de la versión 2, con Python 3.14.6 y pandas 2.3.3 y 3.1.1.
+  - En el equipo del estudiante (Python 3.14.2, pandas 3.0.0) repite `eval_e7/umbral_opcion_b.csv`.
+  - Corrida simulada: validación real de las tres evaluaciones (13 modelos) y prueba sintética con los conteos del informe de preparación.
+    - Los controles pasan.
+    - La regla B de prueba, recalculada por otra vía en los 13 modelos y las cinco particiones, coincide.
+    - La validación recalculada repite los tres archivos de origen en doce columnas, intervalos incluidos.
+    - Pandas 2.3.3 y 3.1.1 dan salidas idénticas.
+  - Caminos de fallo, todos detenidos sin mostrar prueba:
+    - un umbral de validación que cambia;
+    - un modelo ausente;
+    - el mAP de validación que se aparta 0.001;
+    - una foto de prueba de menos (este último se detiene aunque se usen las dos opciones de seguir);
+    - salidas que ya existen;
+    - archivos de origen que no se encuentran.
+    Con `--aceptar-diferencias` y `--permitir-ausentes` sigue, y lo deja escrito.
+- **Hallazgo:** la confianza máxima por foto de validación (4 decimales) cambia 0.0001 entre el entorno de septiembre y el del 15 de noviembre en E1b (2 fotos), E4 (1) y E4b (1). E1 no cambia, y la ablación (2 de octubre) repite septiembre. No cambió ningún umbral ni ningún conteo. El control 2 lo informa, y solo se detiene si cambia un umbral o un conteo (D27, punto 8).
+- **El conjunto de prueba sigue sin tocarse.**
 
 ---
