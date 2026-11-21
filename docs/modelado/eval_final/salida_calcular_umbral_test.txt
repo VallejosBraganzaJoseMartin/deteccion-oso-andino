@@ -1,0 +1,238 @@
+== 1. Entradas ==
+Python 3.14.2 | pandas 3.0.0 | numpy 2.4.2
+Umbrales congelados: docs\modelado\eval_final\umbrales_congelados.csv (13 modelos)
+Corrida nueva: docs\modelado\eval_final | validación 598 fotos, test 578 fotos | 13 de los 13 modelos
+
+== 2. Controles (D27, punto 7), antes de leer nada de prueba ==
+Control 1: fotos de validación y de prueba frente al informe de preparación
+   val   598 fotos, 326 con oso, 351 cajas -> coincide
+   test  578 fotos, 313 con oso, 349 cajas -> coincide
+Control 2: la regla B recalculada sobre la validación nueva repite los umbrales congelados y su origen
+   modelo                umbral B congelado  conf. máx. por foto: dif. máx. (fotos)   resultado
+   e1_n_deg0_s0            0.3629    0.3629  0.0000 (0 fotos con alguna diferencia)   repite
+   e1b_n_deg0_s1           0.4608    0.4608  0.0001 (2 fotos con alguna diferencia)   repite
+   e3_s_deg0_s0            0.4037    0.4037  0.0001 (1 foto con alguna diferencia)    repite
+   e3b_s_deg0_s1           0.4305    0.4305  0.0001 (1 foto con alguna diferencia)    repite
+   e4_m_deg0_s0            0.2559    0.2559  0.0001 (1 foto con alguna diferencia)    repite
+   e4b_m_deg0_s1           0.5009    0.5009  0.0001 (1 foto con alguna diferencia)    repite
+   e7_m_deg0_s0            0.4552    0.4552  0.0000 (0 fotos con alguna diferencia)   repite
+   e6_rtdetrv3r18_s0       0.8420    0.8420  0.0000 (0 fotos con alguna diferencia)   repite
+   e6b_rtdetrv3r18_s1      0.8213    0.8213  0.0000 (0 fotos con alguna diferencia)   repite
+   coco_n_sinentrenar      0.1688    0.1688  0.0001 (4 fotos con alguna diferencia)   repite
+   a1_n_ena24_s0           0.7380    0.7380  0.0000 (0 fotos con alguna diferencia)   repite
+   a1b_n_ena24_s1          0.6419    0.6419  0.0000 (0 fotos con alguna diferencia)   repite
+   a2_n_inat_s0            0.0212    0.0212  0.0001 (2 fotos con alguna diferencia)   repite
+Control 3: mAP común de validación frente a docs/modelado/eval_p33/map_comun.csv (se acepta hasta 0.0005)
+   35 pares de modelo y partición (7 modelos), dos cifras cada uno; mayor diferencia 0.000000 -> repite
+
+Los controles pasan.
+
+== 3. Resultado principal (D27): E1 en ENA24 de prueba, umbral 0.3629 ==
+   Fotos con oso detectadas:  135/145 = 0.931 [0.878-0.962]    (validación: 149/156)
+   Falsas alarmas en ENA24:   6/173 = 0.035 [0.016-0.074]      (validación: 3/182)
+   Falsas alarmas en iNat.:   1/92 = 0.011 [0.002-0.059]       (validación: 3/90)
+   Cajas en ENA24: precisión 145/156 = 0.929 [0.878-0.960]; recall 145/159 = 0.912 [0.858-0.947]
+   mAP de pycocotools en ENA24: mAP50 0.9661, mAP50-95 0.7722
+   Metas (criterios, apartado 1.1; lectura de D27, punto 4):
+      recall por imagen >= 0.95: NO alcanzada en la estimación puntual; el intervalo [0.878-0.962] cruza la meta
+      recall de cajas >= 0.90: alcanzada en la estimación puntual; el intervalo [0.858-0.947] cruza la meta: con 159 cajas no se puede afirmar con confianza
+      precisión de cajas >= 0.70: alcanzada
+      falsas alarmas < 10% en ENA24: alcanzada
+      falsas alarmas < 10% en iNaturalist: alcanzada
+      mAP50 >= 0.85: alcanzada
+   En validación el umbral se eligió para dar 0.955 de recall por imagen en ENA24; que prueba quede algo por debajo es lo esperable (D27, punto 4).
+
+== 4. Regla B en prueba, por partición (umbrales congelados; entre paréntesis, validación) ==
+
+=== prueba | ENA24 (resultado principal) ===
+            modelo umbral P caja R caja          recall por imagen  (val.)            falsas alarmas (val.) 
+      e1_n_deg0_s0 0.3629  0.929  0.912 135/145 = 0.93 [0.88-0.96] 149/156  6/173 = 0.03 [0.02-0.07]   3/182
+     e1b_n_deg0_s1 0.4608  0.953  0.887 134/145 = 0.92 [0.87-0.96] 149/156  6/173 = 0.03 [0.02-0.07]   6/182
+      e3_s_deg0_s0 0.4037  0.900  0.906 135/145 = 0.93 [0.88-0.96] 149/156  9/173 = 0.05 [0.03-0.10]   9/182
+     e3b_s_deg0_s1 0.4305  0.960  0.912 137/145 = 0.94 [0.89-0.97] 149/156  5/173 = 0.03 [0.01-0.07]   4/182
+      e4_m_deg0_s0 0.2559  0.919  0.931 137/145 = 0.94 [0.89-0.97] 149/156  7/173 = 0.04 [0.02-0.08]   4/182
+     e4b_m_deg0_s1 0.5009  0.928  0.887 134/145 = 0.92 [0.87-0.96] 149/156  6/173 = 0.03 [0.02-0.07]   2/182
+      e7_m_deg0_s0 0.4552  0.942  0.912 137/145 = 0.94 [0.89-0.97] 149/156  5/173 = 0.03 [0.01-0.07]   4/182
+ e6_rtdetrv3r18_s0 0.8420  0.993  0.918 137/145 = 0.94 [0.89-0.97] 149/156  1/173 = 0.01 [0.00-0.03]   3/182
+e6b_rtdetrv3r18_s1 0.8213  1.000  0.918 137/145 = 0.94 [0.89-0.97] 149/156  0/173 = 0.00 [0.00-0.02]   4/182
+coco_n_sinentrenar 0.1688  0.850  0.535  76/145 = 0.52 [0.44-0.60] 103/156 13/173 = 0.08 [0.04-0.12]  18/182
+     a1_n_ena24_s0 0.7380  0.976  0.767 118/145 = 0.81 [0.74-0.87] 126/156  2/173 = 0.01 [0.00-0.04]   1/182
+    a1b_n_ena24_s1 0.6419  0.961  0.780 118/145 = 0.81 [0.74-0.87] 137/156  4/173 = 0.02 [0.01-0.06]   4/182
+      a2_n_inat_s0 0.0212  0.563  0.616  96/145 = 0.66 [0.58-0.73] 110/156 30/173 = 0.17 [0.12-0.24]  18/182
+
+=== prueba | iNaturalist ===
+            modelo umbral P caja R caja          recall por imagen  (val.)           falsas alarmas (val.) 
+      e1_n_deg0_s0 0.3629  0.970  0.853 156/168 = 0.93 [0.88-0.96] 155/170  1/92 = 0.01 [0.00-0.06]    3/90
+     e1b_n_deg0_s1 0.4608  0.943  0.863 158/168 = 0.94 [0.89-0.97] 149/170  2/92 = 0.02 [0.01-0.08]    4/90
+      e3_s_deg0_s0 0.4037  0.922  0.868 159/168 = 0.95 [0.90-0.97] 158/170  4/92 = 0.04 [0.02-0.11]    6/90
+     e3b_s_deg0_s1 0.4305  0.952  0.842 156/168 = 0.93 [0.88-0.96] 153/170  2/92 = 0.02 [0.01-0.08]    4/90
+      e4_m_deg0_s0 0.2559  0.881  0.858 159/168 = 0.95 [0.90-0.97] 153/170  5/92 = 0.05 [0.02-0.12]    4/90
+     e4b_m_deg0_s1 0.5009  0.946  0.837 153/168 = 0.91 [0.86-0.95] 150/170  2/92 = 0.02 [0.01-0.08]    5/90
+      e7_m_deg0_s0 0.4552  0.959  0.868 157/168 = 0.93 [0.89-0.96] 153/170  4/92 = 0.04 [0.02-0.11]    4/90
+ e6_rtdetrv3r18_s0 0.8420  0.988  0.879 157/168 = 0.93 [0.89-0.96] 161/170  1/92 = 0.01 [0.00-0.06]    1/90
+e6b_rtdetrv3r18_s1 0.8213  0.977  0.889 159/168 = 0.95 [0.90-0.97] 155/170  3/92 = 0.03 [0.01-0.09]    2/90
+coco_n_sinentrenar 0.1688  0.848  0.795 147/168 = 0.88 [0.82-0.92] 135/170  9/92 = 0.10 [0.05-0.18]    8/90
+     a1_n_ena24_s0 0.7380  0.862  0.295  55/168 = 0.33 [0.26-0.40]  51/170  6/92 = 0.07 [0.03-0.14]    8/90
+    a1b_n_ena24_s1 0.6419  0.820  0.432  82/168 = 0.49 [0.41-0.56]  74/170  8/92 = 0.09 [0.04-0.16]    8/90
+      a2_n_inat_s0 0.0212  0.738  0.905 166/168 = 0.99 [0.96-1.00] 163/170 10/92 = 0.11 [0.06-0.19]    6/90
+
+=== prueba | Global ===
+            modelo umbral P caja R caja          recall por imagen  (val.)            falsas alarmas (val.) 
+      e1_n_deg0_s0 0.3629  0.950  0.880 291/313 = 0.93 [0.90-0.95] 304/326  7/265 = 0.03 [0.01-0.05]   6/272
+     e1b_n_deg0_s1 0.4608  0.947  0.874 292/313 = 0.93 [0.90-0.96] 298/326  8/265 = 0.03 [0.02-0.06]  10/272
+      e3_s_deg0_s0 0.4037  0.912  0.885 294/313 = 0.94 [0.91-0.96] 307/326 13/265 = 0.05 [0.03-0.08]  15/272
+     e3b_s_deg0_s1 0.4305  0.956  0.874 293/313 = 0.94 [0.90-0.96] 302/326  7/265 = 0.03 [0.01-0.05]   8/272
+      e4_m_deg0_s0 0.2559  0.899  0.891 296/313 = 0.95 [0.91-0.97] 302/326 12/265 = 0.05 [0.03-0.08]   8/272
+     e4b_m_deg0_s1 0.5009  0.938  0.860 287/313 = 0.92 [0.88-0.94] 299/326  8/265 = 0.03 [0.02-0.06]   7/272
+      e7_m_deg0_s0 0.4552  0.951  0.888 294/313 = 0.94 [0.91-0.96] 302/326  9/265 = 0.03 [0.02-0.06]   8/272
+ e6_rtdetrv3r18_s0 0.8420  0.991  0.897 294/313 = 0.94 [0.91-0.96] 310/326  2/265 = 0.01 [0.00-0.03]   4/272
+e6b_rtdetrv3r18_s1 0.8213  0.987  0.903 296/313 = 0.95 [0.91-0.97] 304/326  3/265 = 0.01 [0.00-0.03]   6/272
+coco_n_sinentrenar 0.1688  0.849  0.676 223/313 = 0.71 [0.66-0.76] 238/326 22/265 = 0.08 [0.06-0.12]  26/272
+     a1_n_ena24_s0 0.7380  0.937  0.510 173/313 = 0.55 [0.50-0.61] 177/326  8/265 = 0.03 [0.02-0.06]   9/272
+    a1b_n_ena24_s1 0.6419  0.900  0.590 200/313 = 0.64 [0.58-0.69] 211/326 12/265 = 0.05 [0.03-0.08]  12/272
+      a2_n_inat_s0 0.0212  0.663  0.774 262/313 = 0.84 [0.79-0.87] 273/326 40/265 = 0.15 [0.11-0.20]  24/272
+
+=== prueba | ENA24 de día ===
+            modelo umbral P caja R caja        recall por imagen (val.)           falsas alarmas (val.) 
+      e1_n_deg0_s0 0.3629  0.931  0.900 53/59 = 0.90 [0.80-0.95]  47/52  3/62 = 0.05 [0.02-0.13]    2/62
+     e1b_n_deg0_s1 0.4608  0.948  0.917 54/59 = 0.92 [0.82-0.96]  48/52  3/62 = 0.05 [0.02-0.13]    4/62
+      e3_s_deg0_s0 0.4037  0.864  0.950 56/59 = 0.95 [0.86-0.98]  49/52  6/62 = 0.10 [0.05-0.20]    6/62
+     e3b_s_deg0_s1 0.4305  0.966  0.933 55/59 = 0.93 [0.84-0.97]  47/52  2/62 = 0.03 [0.01-0.11]    3/62
+      e4_m_deg0_s0 0.2559  0.905  0.950 56/59 = 0.95 [0.86-0.98]  46/52  4/62 = 0.06 [0.03-0.15]    3/62
+     e4b_m_deg0_s1 0.5009  0.918  0.933 55/59 = 0.93 [0.84-0.97]  49/52  3/62 = 0.05 [0.02-0.13]    0/62
+      e7_m_deg0_s0 0.4552  0.967  0.967 57/59 = 0.97 [0.88-0.99]  47/52  2/62 = 0.03 [0.01-0.11]    3/62
+ e6_rtdetrv3r18_s0 0.8420  0.982  0.933 55/59 = 0.93 [0.84-0.97]  48/52  1/62 = 0.02 [0.00-0.09]    3/62
+e6b_rtdetrv3r18_s1 0.8213  1.000  0.950 56/59 = 0.95 [0.86-0.98]  48/52  0/62 = 0.00 [0.00-0.06]    3/62
+coco_n_sinentrenar 0.1688  0.780  0.650 38/59 = 0.64 [0.52-0.75]  41/52  9/62 = 0.15 [0.08-0.25]   16/62
+     a1_n_ena24_s0 0.7380  1.000  0.867 51/59 = 0.86 [0.75-0.93]  37/52  0/62 = 0.00 [0.00-0.06]    1/62
+    a1b_n_ena24_s1 0.6419  0.978  0.733 44/59 = 0.75 [0.62-0.84]  40/52  1/62 = 0.02 [0.00-0.09]    3/62
+      a2_n_inat_s0 0.0212  0.500  0.533 37/59 = 0.63 [0.50-0.74]  32/52 16/62 = 0.26 [0.17-0.38]   11/62
+
+=== prueba | ENA24 de noche ===
+            modelo umbral P caja R caja        recall por imagen  (val.)            falsas alarmas (val.) 
+      e1_n_deg0_s0 0.3629  0.929  0.919 82/86 = 0.95 [0.89-0.98] 102/104  3/111 = 0.03 [0.01-0.08]   1/120
+     e1b_n_deg0_s1 0.4608  0.956  0.869 80/86 = 0.93 [0.86-0.97] 101/104  3/111 = 0.03 [0.01-0.08]   2/120
+      e3_s_deg0_s0 0.4037  0.926  0.879 79/86 = 0.92 [0.84-0.96] 100/104  3/111 = 0.03 [0.01-0.08]   3/120
+     e3b_s_deg0_s1 0.4305  0.957  0.899 82/86 = 0.95 [0.89-0.98] 102/104  3/111 = 0.03 [0.01-0.08]   1/120
+      e4_m_deg0_s0 0.2559  0.929  0.919 81/86 = 0.94 [0.87-0.97] 103/104  3/111 = 0.03 [0.01-0.08]   1/120
+     e4b_m_deg0_s1 0.5009  0.934  0.859 79/86 = 0.92 [0.84-0.96] 100/104  3/111 = 0.03 [0.01-0.08]   2/120
+      e7_m_deg0_s0 0.4552  0.926  0.879 80/86 = 0.93 [0.86-0.97] 102/104  3/111 = 0.03 [0.01-0.08]   1/120
+ e6_rtdetrv3r18_s0 0.8420  1.000  0.909 82/86 = 0.95 [0.89-0.98] 101/104  0/111 = 0.00 [0.00-0.03]   0/120
+e6b_rtdetrv3r18_s1 0.8213  1.000  0.899 81/86 = 0.94 [0.87-0.97] 101/104  0/111 = 0.00 [0.00-0.03]   1/120
+coco_n_sinentrenar 0.1688  0.920  0.465 38/86 = 0.44 [0.34-0.55]  62/104  4/111 = 0.04 [0.01-0.09]   2/120
+     a1_n_ena24_s0 0.7380  0.959  0.707 67/86 = 0.78 [0.68-0.85]  89/104  2/111 = 0.02 [0.00-0.06]   0/120
+    a1b_n_ena24_s1 0.6419  0.952  0.808 74/86 = 0.86 [0.77-0.92]  97/104  3/111 = 0.03 [0.01-0.08]   1/120
+      a2_n_inat_s0 0.0212  0.600  0.667 59/86 = 0.69 [0.58-0.77]  78/104 14/111 = 0.13 [0.08-0.20]   7/120
+
+== 5. mAP de prueba (pycocotools, D26) y comparaciones de D27, punto 5 ==
+            modelo  mAP50-95 global  mAP50 global  mAP50-95 ENA24  mAP50-95 iNat  (val. mAP50-95 global)
+      e1_n_deg0_s0           0.7387        0.9283          0.7722         0.7155                  0.7494
+     e1b_n_deg0_s1           0.7366        0.9250          0.7602         0.7216                  0.7388
+      e3_s_deg0_s0           0.7203        0.9208          0.7369         0.7148                  0.7336
+     e3b_s_deg0_s1           0.7275        0.9261          0.7488         0.7174                  0.7495
+      e4_m_deg0_s0           0.7200        0.9205          0.7431         0.7074                  0.7434
+     e4b_m_deg0_s1           0.7208        0.9162          0.7319         0.7186                  0.7468
+      e7_m_deg0_s0           0.7288        0.9239          0.7519         0.7170                  0.7478
+ e6_rtdetrv3r18_s0           0.8177        0.9714          0.8361         0.8028                  0.8308
+e6b_rtdetrv3r18_s1           0.8038        0.9665          0.8267         0.7881                  0.8270
+coco_n_sinentrenar           0.6479        0.7843          0.5167         0.7789                  0.6568
+     a1_n_ena24_s0           0.5120        0.7171          0.7112         0.3321                  0.5171
+    a1b_n_ena24_s1           0.5211        0.7449          0.7147         0.3455                  0.5211
+      a2_n_inat_s0           0.5984        0.7898          0.4046         0.7380                  0.6204
+
+Arquitecturas (media de E6 y E6b frente a media de E4 y E4b):
+   mAP50-95 global: RT-DETRv3 0.8108 - YOLO26m 0.7204 = +0.0903 (margen 0.015) -> queda por encima RT-DETRv3
+   mAP50-95 ENA24: RT-DETRv3 0.8314 - YOLO26m 0.7375 = +0.0939 (margen 0.03) -> queda por encima RT-DETRv3
+   mAP50-95 iNaturalist: RT-DETRv3 0.7954 - YOLO26m 0.7130 = +0.0824 (margen 0.03) -> queda por encima RT-DETRv3
+   mAP50 global (informativo): RT-DETRv3 0.9690 - YOLO26m 0.9184 = +0.0506 (margen 0.015) -> queda por encima RT-DETRv3
+   Aparte, E7 (200 épocas, una semilla): 0.7288; la media de RT-DETRv3 queda +0.0820
+Tamaños de YOLO26 (media de las dos semillas, mAP50-95 global; entre corchetes, el rango):
+   nano    0.7377 [0.7366-0.7387]
+   small   0.7239 [0.7203-0.7275]
+   medium  0.7204 [0.7200-0.7208]
+   nano 0.7377 - small 0.7239 = +0.0138 (margen 0.015) -> empate
+   nano 0.7377 - medium 0.7204 = +0.0172 (margen 0.015) -> queda por encima nano
+   small 0.7239 - medium 0.7204 = +0.0035 (margen 0.015) -> empate
+
+== 6. Por imagen: pares de modelos cuyos intervalos de Wilson NO se solapan (D27, punto 5) ==
+   Solo estos pares pueden describirse como diferentes; los demás no se declaran distintos.
+   Se lee "A > B, C": el intervalo de A queda entero por encima de los de B y C.
+   ENA24 (resultado principal), recall por imagen:
+      E1 > COCO, A1, A1b, A2
+      E1b > COCO, A1, A1b, A2
+      E3 > COCO, A1, A1b, A2
+      E3b > COCO, A1, A1b, A2
+      E4 > COCO, A1, A1b, A2
+      E4b > COCO, A1, A1b, A2
+      E7 > COCO, A1, A1b, A2
+      E6 > COCO, A1, A1b, A2
+      E6b > COCO, A1, A1b, A2
+      A1 > COCO, A2
+      A1b > COCO, A2
+   ENA24 (resultado principal), falsas alarmas:
+      E3 > E6b
+      COCO > E6, E6b, A1
+      A2 > E1, E1b, E3, E3b, E4, E4b, E7, E6, E6b, A1, A1b
+   iNaturalist, recall por imagen:
+      E1 > A1, A1b
+      E1b > A1, A1b
+      E3 > A1, A1b
+      E3b > A1, A1b
+      E4 > A1, A1b
+      E4b > A1, A1b
+      E7 > A1, A1b
+      E6 > A1, A1b
+      E6b > A1, A1b
+      COCO > A1, A1b
+      A1b > A1
+      A2 > E4b, COCO, A1, A1b
+   iNaturalist, falsas alarmas:
+      A2 > E1, E6
+   Global, recall por imagen:
+      E1 > COCO, A1, A1b, A2
+      E1b > COCO, A1, A1b, A2
+      E3 > COCO, A1, A1b, A2
+      E3b > COCO, A1, A1b, A2
+      E4 > COCO, A1, A1b, A2
+      E4b > COCO, A1, A1b, A2
+      E7 > COCO, A1, A1b, A2
+      E6 > COCO, A1, A1b, A2
+      E6b > COCO, A1, A1b, A2
+      COCO > A1
+      A2 > COCO, A1, A1b
+   Global, falsas alarmas:
+      E3 > E6
+      COCO > E1, E3b, E6, E6b
+      A2 > E1, E1b, E3, E3b, E4, E4b, E7, E6, E6b, A1, A1b
+
+== 7. Ablación con el umbral solo por recall (como en validación; D21 no se revisa) ==
+=== prueba | ENA24 (resultado principal) | umbral solo por recall ===
+        modelo umbral  P caja  R caja          recall por imagen            falsas alarmas
+  e1_n_deg0_s0 0.3629   0.929   0.912 135/145 = 0.93 [0.88-0.96]  6/173 = 0.03 [0.02-0.07]
+ e1b_n_deg0_s1 0.4608   0.953   0.887 134/145 = 0.92 [0.87-0.96]  6/173 = 0.03 [0.02-0.07]
+ a1_n_ena24_s0 0.1931   0.822   0.931 141/145 = 0.97 [0.93-0.99]  5/173 = 0.03 [0.01-0.07]
+a1b_n_ena24_s1 0.1824   0.799   0.950 139/145 = 0.96 [0.91-0.98] 10/173 = 0.06 [0.03-0.10]
+=== prueba | iNaturalist | umbral solo por recall ===
+        modelo umbral  P caja  R caja          recall por imagen           falsas alarmas
+  e1_n_deg0_s0 0.3629   0.970   0.853 156/168 = 0.93 [0.88-0.96]  1/92 = 0.01 [0.00-0.06]
+ e1b_n_deg0_s1 0.4608   0.943   0.863 158/168 = 0.94 [0.89-0.97]  2/92 = 0.02 [0.01-0.08]
+ a1_n_ena24_s0 0.1931   0.704   0.463  92/168 = 0.55 [0.47-0.62] 12/92 = 0.13 [0.08-0.21]
+a1b_n_ena24_s1 0.1824   0.677   0.553 113/168 = 0.67 [0.60-0.74] 13/92 = 0.14 [0.08-0.23]
+
+== 8. Umbral A (informativo; lo calcula el cuaderno sobre validación y lo aplica a prueba) ==
+            modelo     umbral A ENA24 con oso ENA24 falsas iNat con oso iNat falsas
+      e1_n_deg0_s0       0.4960       132/145        6/173      154/168        1/92
+     e1b_n_deg0_s1       0.6108       125/145        5/173      154/168        2/92
+      e3_s_deg0_s0       0.4520       133/145        9/173      157/168        4/92
+     e3b_s_deg0_s1       0.7557       130/145        4/173      147/168        1/92
+      e4_m_deg0_s0       0.4978       132/145        5/173      153/168        4/92
+     e4b_m_deg0_s1       0.6786       127/145        6/173      145/168        1/92
+      e7_m_deg0_s0       0.7191       132/145        4/173      155/168        1/92
+ e6_rtdetrv3r18_s0       0.8532       135/145        1/173      157/168        1/92
+e6b_rtdetrv3r18_s1       0.8473       135/145        0/173      157/168        3/92
+coco_n_sinentrenar       0.0014       121/145       96/173      166/168       48/92
+     a1_n_ena24_s0       0.4436       132/145        4/173       75/168        8/92
+    a1b_n_ena24_s1       0.3294       135/145        7/173      108/168       11/92
+      a2_n_inat_s0 inalcanzable             -            -            -           -
+
+Resultados guardados en docs\modelado\eval_final\umbral_opcion_b_test.csv, docs\modelado\eval_final\umbral_solo_recall_test.csv, docs\modelado\eval_final\umbral_opcion_b_val.csv y docs\modelado\eval_final\salida_calcular_umbral_test.txt
