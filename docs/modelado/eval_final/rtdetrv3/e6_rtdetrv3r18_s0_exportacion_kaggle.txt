@@ -1,0 +1,37 @@
+====================================================================================================
+exportar_rtdetrv3_kaggle.py versión 1 | e6_rtdetrv3r18_s0 | 2026-11-21 01:36:01
+Dispositivo de tools/eval.py: GPU 0 de: 0, Tesla T4, 580.178.04 | 1, Tesla T4, 580.178.04
+== 0. Comprobaciones previas (no se abre ninguna foto de prueba ni de WCS) ==
+Dataset: /kaggle/input/datasets/josemartinvallejos/deteccionoso
+Validación: 598 fotos (ENA24 338, iNaturalist 260), 326 con oso, 351 cajas; 0 con orientación EXIF -> coincide con el informe de preparación
+Prueba: 578 fotos (ENA24 318, iNaturalist 260), solo por el nombre -> coincide
+WCS: 462 fotos en /kaggle/input/datasets/josemartinvallejos/rtdetrv3exportar/wcs_descarga.csv; encontradas 462 (462 sueltas, 0 extraídas de []); faltan 0 -> bien
+Exportación de validación original (GPU): /kaggle/input/datasets/josemartinvallejos/rtdetrv3deteccionoso/e6_rtdetrv3r18_s0_detecciones_val.csv
+Pesos: /kaggle/input/datasets/josemartinvallejos/rtdetrv3exportar/e6_rtdetrv3r18_s0_best.pdparams (89.0 MB, md5 60ece47fd2411766a44617a43d651966)
+mAP de referencia: /kaggle/input/datasets/josemartinvallejos/rtdetrv3exportar/map_comun.csv
+Cajas reales para pycocotools: 351 (0 recortadas al borde, 0 descartadas)
+Control previo: el mAP de la exportación original, calculado aquí, frente a map_comun.csv: mAP50-95 0.830843 (0.830843), mAP50 0.961638 (0.961638); diferencia máxima 0.000000 (se acepta hasta 0.0005) -> repite
+Red: RTDETRV3, 1 clase, 22.214 M parámetros entrenables; el archivo de pesos encaja exacto
+Python 3.12.13 | paddle 3.3.0 | numpy 1.26.4 | pandas 3.0.6 | repositorio /tmp/RT-DETRv3, commit 349e7d99a5065e7b684118912e6a74178d4f4625 | parche D24: aplicado (no actúa al detectar)
+
+== 1. Validación y control (D27, punto 7.3) ==
+JSON de validación (yolo_a_coco del cuaderno de entrenamiento): {'imagenes': 598, 'con_oso': 326, 'sin_oso': 272, 'cajas': 351, 'cajas_recortadas_al_borde': 0, 'cajas_descartadas': 0, 'con_orientacion_exif': 0}
+tools/eval.py sobre validación: 58 s; 598 de 598 fotos en bbox.json; fotos sin 300 cajas: 0; 156160 filas con confianza >= 0.001 -> e6_rtdetrv3r18_s0_detecciones_val_kaggle.csv.gz
+   (informativo) mAP50-95 que imprime PaddleDetection: 0.831 (en el entrenamiento, 0.8307)
+Control 1: confianza máxima por foto, esta exportación frente a la original (598 fotos): diferencia mediana 0.000000, percentil 99 0.000000, máxima 0.000000; por encima de 0.0001: 0; por encima de 0.001: 0 -> repite
+Control 2: mAP global de pycocotools frente a map_comun.csv: mAP50-95 0.8308 (0.8308, +0.00000), mAP50 0.9616 (0.9616, +0.00000); se acepta hasta 0.002 -> repite
+   (informativo) ena24: mAP50-95 0.8318 (0.8318), mAP50 0.9734 (0.9734)
+   (informativo) inat: mAP50-95 0.8293 (0.8293), mAP50 0.9508 (0.9508)
+   (informativo) filas con confianza >= 0.001: original 156160, Kaggle 156160
+   (informativo) con el umbral congelado 0.8420: fotos de validación que cambiarían de decisión: 0; la confianza máxima más cercana al umbral queda a 0.0000
+Detalle por foto: e6_rtdetrv3r18_s0_control_val_kaggle.csv
+El control pasa.
+
+== 2. Prueba (solo se escriben las detecciones; ninguna métrica) ==
+Prueba: 578 fotos (0 con orientación EXIF) en 44 s; fotos sin 300 cajas: 0; 151217 filas con confianza >= 0.001 en 578 fotos -> e6_rtdetrv3r18_s0_detecciones_test.csv.gz
+
+== 3. WCS (solo se escriben las detecciones; las 462 fotos originales, por su file_name) ==
+WCS: 462 fotos (0 con orientación EXIF) en 46 s; fotos sin 300 cajas: 0; 125270 filas con confianza >= 0.001 en 462 fotos -> e6_rtdetrv3r18_s0_detecciones_wcs.csv.gz
+
+Terminado en 8.3 min. Para subir a rtdetrv3deteccionoso (versión nueva): e6_rtdetrv3r18_s0_detecciones_test.csv.gz. Para el equipo local: e6_rtdetrv3r18_s0_detecciones_wcs.csv.gz, e6_rtdetrv3r18_s0_control_val_kaggle.csv y e6_rtdetrv3r18_s0_exportacion_kaggle.txt.
+

@@ -1,0 +1,27 @@
+Warning: import ppdet from source directory without installing, run 'python setup.py install' to install ppdet firstly
+======================= Modified FLAGS detected =======================
+FLAGS(name='FLAGS_nvidia_package_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia', default_value='')
+FLAGS(name='FLAGS_curand_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia/curand/lib', default_value='')
+FLAGS(name='FLAGS_cuda_cccl_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia/cuda_cccl/include/', default_value='')
+FLAGS(name='FLAGS_cublas_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia/cublas/lib', default_value='')
+FLAGS(name='FLAGS_cudnn_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia/cudnn/lib', default_value='')
+FLAGS(name='FLAGS_cupti_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia/cuda_cupti/lib', default_value='')
+FLAGS(name='FLAGS_cusparse_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia/cusparse/lib', default_value='')
+FLAGS(name='FLAGS_nccl_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia/nccl/lib', default_value='')
+FLAGS(name='FLAGS_cusolver_dir', current_value='/tmp/venv_paddle/lib/python3.12/site-packages/paddle/../nvidia/cusolver/lib', default_value='')
+FLAGS(name='FLAGS_enable_pir_in_executor', current_value=True, default_value=False)
+=======================================================================
+W1121 01:46:10.464028   523 gpu_resources.cc:116] Please NOTE: device: 0, GPU Compute Capability: 7.5, Driver API Version: 13.0, Runtime API Version: 12.6
+Warning: Unable to use numba in PP-Tracking, please install numba, for example(python3.7): `pip install numba==0.56.4`
+Warning: Unable to use numba in PP-Tracking, please install numba, for example(python3.7): `pip install numba==0.56.4`
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+[11/21 01:46:11] ppdet.data.source.coco WARNING: Annotation file: /tmp/exportar_rtdetrv3/e6b_rtdetrv3r18_s1/coco/wcs_solo_imagenes.json does not contains ground truth and load image information only.
+[11/21 01:46:11] ppdet.data.source.coco INFO: Load [462 samples valid, 0 samples invalid] in file /tmp/exportar_rtdetrv3/e6b_rtdetrv3r18_s1/coco/wcs_solo_imagenes.json.
+[11/21 01:46:11] ppdet.utils.checkpoint INFO: Finish loading model weights: /kaggle/input/datasets/josemartinvallejos/rtdetrv3exportar/e6b_rtdetrv3r18_s1_best.pdparams
+[11/21 01:46:16] ppdet.engine.callbacks INFO: Eval iter: 0
+[11/21 01:46:38] ppdet.metrics.metrics INFO: The bbox result is saved to bbox.json.
+[11/21 01:46:38] ppdet.metrics.metrics INFO: The bbox result is saved to /tmp/exportar_rtdetrv3/e6b_rtdetrv3r18_s1/eval_wcs/bbox.json and do not evaluate the mAP.
+[11/21 01:46:38] ppdet.engine.callbacks INFO: Total sample number: 462, average FPS: 21.094844708530914
