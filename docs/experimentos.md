@@ -1039,4 +1039,270 @@ GPU consumida en RT-DETRv3: unas 4 horas hasta el lanzamiento de E6 (entorno, E6
 - **Archivos:** `docs/modelado/eval_final/rtdetrv3/e6_rtdetrv3r18_s0_detecciones_val_cpu.csv.gz`, `_control_val.csv` y `_exportacion.txt`.
 - **El conjunto de prueba sigue sin tocarse.**
 
+### Evaluación final: exportación de RT-DETRv3 en Kaggle (2026-11-20)
+
+- **Por qué:** la exportación local de E6 no pasó el control 7.3 de D27. Por el punto 8, E6 y E6b se exportan en Kaggle, por el mismo camino que su validación (nota del 20 de noviembre en D27).
+- **Herramienta:** `scripts/exportar_rtdetrv3_kaggle.py` versión 1 (md5 `8e9523c70ef548967bba76df404a3191`). Lo escribe y lo corre el cuaderno `notebooks/rtdetrv3_exportar.ipynb` (md5 `a54ee30730e21e95cf0fc74b85ad486d`) con el Python del entorno de Paddle, un modelo por ejecución. Usa `tools/eval.py` de PaddleDetection con el `.pdparams` de cada modelo, una GPU T4, el `EvalReader` oficial (lotes de 16, 640 × 640 sin conservar la proporción) y la conversión de la sección 7 de `rtdetrv3_entrenar.ipynb`.
+- **Prueba y WCS sin etiquetas ni métricas:** JSON solo de imágenes, sin la clave `annotations`, así que PaddleDetection no lee ninguna etiqueta. Con `--save_prediction_only`, guarda `bbox.json` sin calcular el mAP. Se comprobó antes en CPU con datos sintéticos, y el script verifica además en el registro que no se calculó ninguna métrica.
+- **Pruebas antes de entregarlo** (Linux, Python 3.12.13, Paddle 3.3.0 para CPU y las 67 versiones):
+  - fotos sintéticas, una con orientación EXIF 6;
+  - pesos aleatorios con la cabeza de puntaje escalada;
+  - una "exportación de GPU" hecha con la sección 7 del cuaderno de entrenamiento;
+  - un auditor que comprobaba que no se abriera ninguna etiqueta de prueba;
+  - la corrida completa y los caminos de fallo.
+
+  No se probó en GPU antes de Kaggle.
+- **Entradas en Kaggle:**
+  - `deteccionoso`;
+  - `rtdetrv3deteccionoso`, versión 1, con las exportaciones de validación del 6 de octubre;
+  - un dataset nuevo, `rtdetrv3exportar`, con los dos `.pdparams`, `map_comun.csv` de `eval_p33`, `wcs_descarga.csv` y las 462 fotos de WCS en un zip (Kaggle lo descomprimió en una carpeta).
+- **md5 de los pesos:** E6 `60ece47fd2411766a44617a43d651966`, E6b `ebc4f6bf42dd4e1f45a672962a7380a4`.
+- **Control 7.3**, primero E6 y después E6b:
+
+| Control (D27, punto 7.3) | E6 | E6b | Límite | Lectura |
+|---|---|---|---|---|
+| Confianza máxima de las 598 fotos, frente a la exportación del 6 de octubre | 0.000000 | 0.000000 | 0.001 | Repite |
+| mAP50-95 y mAP50 global (pycocotools) | 0.8308 y 0.9616 | 0.8270 y 0.9631 | 0.002 | Repite |
+| Filas con confianza ≥ 0.001 | 156 160 | 178 231 | — | Las mismas |
+
+- **Prueba y WCS:** sin calcular ninguna métrica.
+  - Prueba (578 fotos): 151 217 filas E6 y 172 021 E6b.
+  - WCS (462 fotos): 125 270 y 138 596.
+- **Tiempos:** E6 8.3 minutos y E6b 2.4; el cuaderno completo, 19.9 minutos.
+- **Lectura:** en GPU, el mismo camino da exactamente la exportación original. La diferencia del 20 de noviembre en el equipo local venía de la CPU, no del código ni de los pesos.
+- **Subida de prueba a `rtdetrv3deteccionoso`** (D27, punto 9.3):
+  - **Versión 2: mal. Error de Claude.**
+    - El script escribe cada archivo con un nombre temporal y lo renombra al terminar.
+    - pandas guarda dentro del gzip el nombre con que escribe, así que quedó `<RUN_ID>_detecciones_test.csv.gz.tmp`.
+    - Kaggle usó ese nombre al descomprimir, y cada archivo quedó como una carpeta con un `.tmp` dentro.
+    - Simulado con la búsqueda de archivos del cuaderno v5: se habría detenido con un error, sin dar cifras.
+  - **Versión 3: bien.** Los dos archivos van como `.csv` sin comprimir. Se descomprimieron en local y se comprobaron las filas, la cabecera y que el contenido fuera igual al del `.gz`:
+    - E6: 151 217 filas, 9.7 MB, md5 `d33042960555dfd5772b7de971d0a270`;
+    - E6b: 172 021 filas, 11.0 MB, md5 `1170397d38ba488fb87ab52a22e7ac12`.
+  - Los `_detecciones_wcs.csv.gz` guardan el mismo nombre interno. En local no importa, porque pandas no lo usa. Si alguna vez se suben a Kaggle, hay que descomprimirlos antes.
+- **Archivos** en `docs/modelado/eval_final/rtdetrv3/`:
+  - por modelo: `_detecciones_val_kaggle.csv.gz`, `_control_val_kaggle.csv`, `_detecciones_test.csv.gz`, `_detecciones_wcs.csv.gz`, `_eval_val.log`, `_eval_test.log`, `_eval_wcs.log` y `_exportacion_kaggle.txt`;
+  - además, `entorno_exportacion.txt`.
+
+### Evaluación final: cuaderno de evaluación versión 5 (2026-11-20)
+
+- **Cuaderno:** `evaluar_umbral_yolo26.ipynb` versión 5 (md5 `4586f649a54c2e2851e1a42b22b470c9`). Es la versión 4 con estos cambios:
+  - `EVALUAR_PRUEBA = True`, `MOSTRAR_PRUEBA = False`, `APLICAR_D25 = False` y los 13 modelos de D27 en `INCLUIR`;
+  - en pantalla solo salen las cifras de validación, y las de prueba quedan en los archivos;
+  - las salidas son las mismas que en la versión 4.
+- **Pruebas antes de entregarlo:** con un simulador de Ultralytics (con la `compute_ap` real de 8.4.138) y detecciones sintéticas de RT-DETRv3, con la prueba oculta y mostrada.
+- **Corrida en Kaggle** (20 de noviembre, noche): T4 x2, Internet activado, y como entradas `deteccionoso`, `yolodeteccionoso` y `rtdetrv3deteccionoso` versión 3. El entorno no se anotó; está en la celda 1 de esa versión.
+  - **Sección 2:** los 13 modelos, con las rutas de las detecciones de RT-DETRv3. Prueba está en la raíz de la versión 3, y validación en la carpeta `rtdetrv3deteccionoso/` de la versión 1. Mejores épocas 85 y 44, con mAP50-95 de PaddleDetection de 0.8307 y 0.8270.
+  - **Sección 3:** los conteos de validación y de prueba son iguales a los del informe de preparación. Cajas reales para pycocotools: 351 en validación y 349 en prueba. En prueba se recortaron al borde de la foto 2 cajas, y no se descartó ninguna.
+  - **Sección 4:** los modelos de Ultralytics tardaron de 14 a 22 s por modelo y conjunto. De RT-DETRv3 se leyó la prueba completa: 151 217 y 172 021 detecciones en las 578 fotos, sin descartar ninguna. Los aciertos de prueba no se muestran.
+  - **Sección 5:** los 13 umbrales A son iguales a los conocidos, y A2 sigue inalcanzable.
+  - **Sección 8:** E1, E1b, E4 y E4b repiten septiembre, y RT-DETRv3 repite PaddleDetection (+0.0001). La regla de D25 no se vuelve a aplicar.
+  - **Sección 9:** `detecciones_completas.csv.gz` tiene 32 248 filas, con validación y prueba de los 11 modelos de Ultralytics, y se lee de vuelta idéntico.
+- **Archivos** en `docs/modelado/eval_final/`: `umbral_metricas.csv`, `umbral_imagenes.csv`, `umbral_detecciones.csv.gz`, `map_comun.csv`, `modelos_evaluados.csv` y `detecciones_completas.csv.gz`. El commit `2f24c2c` (20 de noviembre, 22:52:12 −05:00), antes de la lectura, lleva los cuatro que no son `.gz`, porque `.gitignore` ignora `*.gz`.
+
+### Evaluación final: controles y lectura de prueba (2026-11-20)
+
+- **Herramienta:** `scripts/calcular_umbral.py` versión 3, en el equipo local (Python 3.14.2, pandas 3.0.0, numpy 2.4.2), con `--umbrales-de docs\modelado\eval_final\umbrales_congelados.csv`.
+- **Controles de D27, punto 7** (`--solo-control`, antes de leer nada de prueba). Pasan sin `--aceptar-diferencias` ni `--permitir-ausentes`.
+  - **Control 1:** validación tiene 598 fotos, 326 con oso y 351 cajas; prueba, 578, 313 y 349. Coinciden con el informe de preparación.
+  - **Control 2:** en los 13 modelos, la regla B recalculada sobre la validación nueva da el umbral congelado, con los mismos conteos y cajas que el archivo de origen.
+    - La confianza máxima cambia 0.0001 en 1 a 4 fotos de 7 modelos (E1b 2, E3 1, E3b 1, E4 1, E4b 1, COCO 4 y A2 2), sin mover ningún umbral ni conteo.
+    - En E1, E7, E6, E6b, A1 y A1b no cambia ninguna foto.
+  - **Control 3:** el mAP común de validación repite `eval_p33/map_comun.csv` en los 35 pares de modelo y partición (7 modelos), con una diferencia máxima de 0.000000.
+- **Lectura:** una sola vez, en el orden de D27 (punto 9.5). Salidas: `umbral_opcion_b_test.csv`, `umbral_solo_recall_test.csv`, `umbral_opcion_b_val.csv` y `salida_calcular_umbral_test.txt`, que es la salida completa. Commit `ddca03b` (20 de noviembre, 23:09:04 −05:00).
+
+**Resultado principal: E1 en ENA24 de prueba, umbral 0.3629** (lectura de D27, punto 4):
+
+| Meta (criterios, apartado 1.1) | Prueba [IC 95 %] | Validación | Lectura |
+|---|---|---|---|
+| Recall por imagen ≥ 0.95 | 135/145 = 0.931 [0.878–0.962] | 149/156 = 0.955 | No alcanzada en la estimación puntual; el intervalo cruza la meta: con 145 fotos con oso no se puede afirmar con confianza |
+| Recall de cajas ≥ 0.90 | 145/159 = 0.912 [0.858–0.947] | 0.932 | Alcanzada en la estimación puntual; el intervalo cruza la meta: con 159 cajas no se puede afirmar con confianza |
+| Precisión de cajas ≥ 0.70 | 145/156 = 0.929 [0.878–0.960] | 0.950 | Alcanzada |
+| Falsas alarmas < 10 % en ENA24 | 6/173 = 0.035 [0.016–0.074] | 3/182 | Alcanzada |
+| Falsas alarmas < 10 % en iNaturalist | 1/92 = 0.011 [0.002–0.059] | 3/90 | Alcanzada |
+| mAP50 ≥ 0.85 (pycocotools, ENA24) | 0.9661 | — | Alcanzada |
+
+- El mAP50-95 de E1 en ENA24 de prueba es 0.7722.
+- **Por qué el recall por imagen queda debajo de validación.** En validación, el umbral se eligió para dar 0.955 de recall por imagen en ENA24, y D27 preveía que prueba quedara algo por debajo. Se reporta tal cual y se discute en el capítulo 3; no se cambia nada.
+- **Ninguno de los nueve modelos principales llega a 0.95** en ENA24 de prueba: sacan entre 134 y 137 de 145, y hacían falta 138. En validación, todos tenían 149 de 156.
+- **Día y noche:** E1 detecta 53/59 en ENA24 de día (0.90) y 82/86 de noche (0.95). En validación fueron 47/52 y 102/104.
+
+**Regla B en prueba, por partición** (umbrales congelados; entre paréntesis, validación; salida de `calcular_umbral.py`):
+
+**ENA24 (resultado principal)**
+
+| Modelo | Umbral | P cajas | R cajas | Recall por imagen [IC 95 %] | (val.) | Falsas alarmas [IC 95 %] | (val.) |
+|---|---|---|---|---|---|---|---|
+| E1 | 0.3629 | 0.929 | 0.912 | 135/145 = 0.93 [0.88–0.96] | 149/156 | 6/173 = 0.03 [0.02–0.07] | 3/182 |
+| E1b | 0.4608 | 0.953 | 0.887 | 134/145 = 0.92 [0.87–0.96] | 149/156 | 6/173 = 0.03 [0.02–0.07] | 6/182 |
+| E3 | 0.4037 | 0.900 | 0.906 | 135/145 = 0.93 [0.88–0.96] | 149/156 | 9/173 = 0.05 [0.03–0.10] | 9/182 |
+| E3b | 0.4305 | 0.960 | 0.912 | 137/145 = 0.94 [0.89–0.97] | 149/156 | 5/173 = 0.03 [0.01–0.07] | 4/182 |
+| E4 | 0.2559 | 0.919 | 0.931 | 137/145 = 0.94 [0.89–0.97] | 149/156 | 7/173 = 0.04 [0.02–0.08] | 4/182 |
+| E4b | 0.5009 | 0.928 | 0.887 | 134/145 = 0.92 [0.87–0.96] | 149/156 | 6/173 = 0.03 [0.02–0.07] | 2/182 |
+| E7 | 0.4552 | 0.942 | 0.912 | 137/145 = 0.94 [0.89–0.97] | 149/156 | 5/173 = 0.03 [0.01–0.07] | 4/182 |
+| E6 | 0.8420 | 0.993 | 0.918 | 137/145 = 0.94 [0.89–0.97] | 149/156 | 1/173 = 0.01 [0.00–0.03] | 3/182 |
+| E6b | 0.8213 | 1.000 | 0.918 | 137/145 = 0.94 [0.89–0.97] | 149/156 | 0/173 = 0.00 [0.00–0.02] | 4/182 |
+| COCO | 0.1688 | 0.850 | 0.535 | 76/145 = 0.52 [0.44–0.60] | 103/156 | 13/173 = 0.08 [0.04–0.12] | 18/182 |
+| A1 | 0.7380 | 0.976 | 0.767 | 118/145 = 0.81 [0.74–0.87] | 126/156 | 2/173 = 0.01 [0.00–0.04] | 1/182 |
+| A1b | 0.6419 | 0.961 | 0.780 | 118/145 = 0.81 [0.74–0.87] | 137/156 | 4/173 = 0.02 [0.01–0.06] | 4/182 |
+| A2 | 0.0212 | 0.563 | 0.616 | 96/145 = 0.66 [0.58–0.73] | 110/156 | 30/173 = 0.17 [0.12–0.24] | 18/182 |
+
+**iNaturalist**
+
+| Modelo | Umbral | P cajas | R cajas | Recall por imagen [IC 95 %] | (val.) | Falsas alarmas [IC 95 %] | (val.) |
+|---|---|---|---|---|---|---|---|
+| E1 | 0.3629 | 0.970 | 0.853 | 156/168 = 0.93 [0.88–0.96] | 155/170 | 1/92 = 0.01 [0.00–0.06] | 3/90 |
+| E1b | 0.4608 | 0.943 | 0.863 | 158/168 = 0.94 [0.89–0.97] | 149/170 | 2/92 = 0.02 [0.01–0.08] | 4/90 |
+| E3 | 0.4037 | 0.922 | 0.868 | 159/168 = 0.95 [0.90–0.97] | 158/170 | 4/92 = 0.04 [0.02–0.11] | 6/90 |
+| E3b | 0.4305 | 0.952 | 0.842 | 156/168 = 0.93 [0.88–0.96] | 153/170 | 2/92 = 0.02 [0.01–0.08] | 4/90 |
+| E4 | 0.2559 | 0.881 | 0.858 | 159/168 = 0.95 [0.90–0.97] | 153/170 | 5/92 = 0.05 [0.02–0.12] | 4/90 |
+| E4b | 0.5009 | 0.946 | 0.837 | 153/168 = 0.91 [0.86–0.95] | 150/170 | 2/92 = 0.02 [0.01–0.08] | 5/90 |
+| E7 | 0.4552 | 0.959 | 0.868 | 157/168 = 0.93 [0.89–0.96] | 153/170 | 4/92 = 0.04 [0.02–0.11] | 4/90 |
+| E6 | 0.8420 | 0.988 | 0.879 | 157/168 = 0.93 [0.89–0.96] | 161/170 | 1/92 = 0.01 [0.00–0.06] | 1/90 |
+| E6b | 0.8213 | 0.977 | 0.889 | 159/168 = 0.95 [0.90–0.97] | 155/170 | 3/92 = 0.03 [0.01–0.09] | 2/90 |
+| COCO | 0.1688 | 0.848 | 0.795 | 147/168 = 0.88 [0.82–0.92] | 135/170 | 9/92 = 0.10 [0.05–0.18] | 8/90 |
+| A1 | 0.7380 | 0.862 | 0.295 | 55/168 = 0.33 [0.26–0.40] | 51/170 | 6/92 = 0.07 [0.03–0.14] | 8/90 |
+| A1b | 0.6419 | 0.820 | 0.432 | 82/168 = 0.49 [0.41–0.56] | 74/170 | 8/92 = 0.09 [0.04–0.16] | 8/90 |
+| A2 | 0.0212 | 0.738 | 0.905 | 166/168 = 0.99 [0.96–1.00] | 163/170 | 10/92 = 0.11 [0.06–0.19] | 6/90 |
+
+**Global**
+
+| Modelo | Umbral | P cajas | R cajas | Recall por imagen [IC 95 %] | (val.) | Falsas alarmas [IC 95 %] | (val.) |
+|---|---|---|---|---|---|---|---|
+| E1 | 0.3629 | 0.950 | 0.880 | 291/313 = 0.93 [0.90–0.95] | 304/326 | 7/265 = 0.03 [0.01–0.05] | 6/272 |
+| E1b | 0.4608 | 0.947 | 0.874 | 292/313 = 0.93 [0.90–0.96] | 298/326 | 8/265 = 0.03 [0.02–0.06] | 10/272 |
+| E3 | 0.4037 | 0.912 | 0.885 | 294/313 = 0.94 [0.91–0.96] | 307/326 | 13/265 = 0.05 [0.03–0.08] | 15/272 |
+| E3b | 0.4305 | 0.956 | 0.874 | 293/313 = 0.94 [0.90–0.96] | 302/326 | 7/265 = 0.03 [0.01–0.05] | 8/272 |
+| E4 | 0.2559 | 0.899 | 0.891 | 296/313 = 0.95 [0.91–0.97] | 302/326 | 12/265 = 0.05 [0.03–0.08] | 8/272 |
+| E4b | 0.5009 | 0.938 | 0.860 | 287/313 = 0.92 [0.88–0.94] | 299/326 | 8/265 = 0.03 [0.02–0.06] | 7/272 |
+| E7 | 0.4552 | 0.951 | 0.888 | 294/313 = 0.94 [0.91–0.96] | 302/326 | 9/265 = 0.03 [0.02–0.06] | 8/272 |
+| E6 | 0.8420 | 0.991 | 0.897 | 294/313 = 0.94 [0.91–0.96] | 310/326 | 2/265 = 0.01 [0.00–0.03] | 4/272 |
+| E6b | 0.8213 | 0.987 | 0.903 | 296/313 = 0.95 [0.91–0.97] | 304/326 | 3/265 = 0.01 [0.00–0.03] | 6/272 |
+| COCO | 0.1688 | 0.849 | 0.676 | 223/313 = 0.71 [0.66–0.76] | 238/326 | 22/265 = 0.08 [0.06–0.12] | 26/272 |
+| A1 | 0.7380 | 0.937 | 0.510 | 173/313 = 0.55 [0.50–0.61] | 177/326 | 8/265 = 0.03 [0.02–0.06] | 9/272 |
+| A1b | 0.6419 | 0.900 | 0.590 | 200/313 = 0.64 [0.58–0.69] | 211/326 | 12/265 = 0.05 [0.03–0.08] | 12/272 |
+| A2 | 0.0212 | 0.663 | 0.774 | 262/313 = 0.84 [0.79–0.87] | 273/326 | 40/265 = 0.15 [0.11–0.20] | 24/272 |
+
+**ENA24 de día**
+
+| Modelo | Umbral | P cajas | R cajas | Recall por imagen [IC 95 %] | (val.) | Falsas alarmas [IC 95 %] | (val.) |
+|---|---|---|---|---|---|---|---|
+| E1 | 0.3629 | 0.931 | 0.900 | 53/59 = 0.90 [0.80–0.95] | 47/52 | 3/62 = 0.05 [0.02–0.13] | 2/62 |
+| E1b | 0.4608 | 0.948 | 0.917 | 54/59 = 0.92 [0.82–0.96] | 48/52 | 3/62 = 0.05 [0.02–0.13] | 4/62 |
+| E3 | 0.4037 | 0.864 | 0.950 | 56/59 = 0.95 [0.86–0.98] | 49/52 | 6/62 = 0.10 [0.05–0.20] | 6/62 |
+| E3b | 0.4305 | 0.966 | 0.933 | 55/59 = 0.93 [0.84–0.97] | 47/52 | 2/62 = 0.03 [0.01–0.11] | 3/62 |
+| E4 | 0.2559 | 0.905 | 0.950 | 56/59 = 0.95 [0.86–0.98] | 46/52 | 4/62 = 0.06 [0.03–0.15] | 3/62 |
+| E4b | 0.5009 | 0.918 | 0.933 | 55/59 = 0.93 [0.84–0.97] | 49/52 | 3/62 = 0.05 [0.02–0.13] | 0/62 |
+| E7 | 0.4552 | 0.967 | 0.967 | 57/59 = 0.97 [0.88–0.99] | 47/52 | 2/62 = 0.03 [0.01–0.11] | 3/62 |
+| E6 | 0.8420 | 0.982 | 0.933 | 55/59 = 0.93 [0.84–0.97] | 48/52 | 1/62 = 0.02 [0.00–0.09] | 3/62 |
+| E6b | 0.8213 | 1.000 | 0.950 | 56/59 = 0.95 [0.86–0.98] | 48/52 | 0/62 = 0.00 [0.00–0.06] | 3/62 |
+| COCO | 0.1688 | 0.780 | 0.650 | 38/59 = 0.64 [0.52–0.75] | 41/52 | 9/62 = 0.15 [0.08–0.25] | 16/62 |
+| A1 | 0.7380 | 1.000 | 0.867 | 51/59 = 0.86 [0.75–0.93] | 37/52 | 0/62 = 0.00 [0.00–0.06] | 1/62 |
+| A1b | 0.6419 | 0.978 | 0.733 | 44/59 = 0.75 [0.62–0.84] | 40/52 | 1/62 = 0.02 [0.00–0.09] | 3/62 |
+| A2 | 0.0212 | 0.500 | 0.533 | 37/59 = 0.63 [0.50–0.74] | 32/52 | 16/62 = 0.26 [0.17–0.38] | 11/62 |
+
+**ENA24 de noche**
+
+| Modelo | Umbral | P cajas | R cajas | Recall por imagen [IC 95 %] | (val.) | Falsas alarmas [IC 95 %] | (val.) |
+|---|---|---|---|---|---|---|---|
+| E1 | 0.3629 | 0.929 | 0.919 | 82/86 = 0.95 [0.89–0.98] | 102/104 | 3/111 = 0.03 [0.01–0.08] | 1/120 |
+| E1b | 0.4608 | 0.956 | 0.869 | 80/86 = 0.93 [0.86–0.97] | 101/104 | 3/111 = 0.03 [0.01–0.08] | 2/120 |
+| E3 | 0.4037 | 0.926 | 0.879 | 79/86 = 0.92 [0.84–0.96] | 100/104 | 3/111 = 0.03 [0.01–0.08] | 3/120 |
+| E3b | 0.4305 | 0.957 | 0.899 | 82/86 = 0.95 [0.89–0.98] | 102/104 | 3/111 = 0.03 [0.01–0.08] | 1/120 |
+| E4 | 0.2559 | 0.929 | 0.919 | 81/86 = 0.94 [0.87–0.97] | 103/104 | 3/111 = 0.03 [0.01–0.08] | 1/120 |
+| E4b | 0.5009 | 0.934 | 0.859 | 79/86 = 0.92 [0.84–0.96] | 100/104 | 3/111 = 0.03 [0.01–0.08] | 2/120 |
+| E7 | 0.4552 | 0.926 | 0.879 | 80/86 = 0.93 [0.86–0.97] | 102/104 | 3/111 = 0.03 [0.01–0.08] | 1/120 |
+| E6 | 0.8420 | 1.000 | 0.909 | 82/86 = 0.95 [0.89–0.98] | 101/104 | 0/111 = 0.00 [0.00–0.03] | 0/120 |
+| E6b | 0.8213 | 1.000 | 0.899 | 81/86 = 0.94 [0.87–0.97] | 101/104 | 0/111 = 0.00 [0.00–0.03] | 1/120 |
+| COCO | 0.1688 | 0.920 | 0.465 | 38/86 = 0.44 [0.34–0.55] | 62/104 | 4/111 = 0.04 [0.01–0.09] | 2/120 |
+| A1 | 0.7380 | 0.959 | 0.707 | 67/86 = 0.78 [0.68–0.85] | 89/104 | 2/111 = 0.02 [0.00–0.06] | 0/120 |
+| A1b | 0.6419 | 0.952 | 0.808 | 74/86 = 0.86 [0.77–0.92] | 97/104 | 3/111 = 0.03 [0.01–0.08] | 1/120 |
+| A2 | 0.0212 | 0.600 | 0.667 | 59/86 = 0.69 [0.58–0.77] | 78/104 | 14/111 = 0.13 [0.08–0.20] | 7/120 |
+
+**mAP de prueba (pycocotools, D26):**
+
+| Modelo | mAP50-95 global | mAP50 global | mAP50-95 ENA24 | mAP50-95 iNat | (val. mAP50-95 global) |
+|---|---|---|---|---|---|
+| E1 | 0.7387 | 0.9283 | 0.7722 | 0.7155 | 0.7494 |
+| E1b | 0.7366 | 0.9250 | 0.7602 | 0.7216 | 0.7388 |
+| E3 | 0.7203 | 0.9208 | 0.7369 | 0.7148 | 0.7336 |
+| E3b | 0.7275 | 0.9261 | 0.7488 | 0.7174 | 0.7495 |
+| E4 | 0.7200 | 0.9205 | 0.7431 | 0.7074 | 0.7434 |
+| E4b | 0.7208 | 0.9162 | 0.7319 | 0.7186 | 0.7468 |
+| E7 | 0.7288 | 0.9239 | 0.7519 | 0.7170 | 0.7478 |
+| E6 | 0.8177 | 0.9714 | 0.8361 | 0.8028 | 0.8308 |
+| E6b | 0.8038 | 0.9665 | 0.8267 | 0.7881 | 0.8270 |
+| COCO | 0.6479 | 0.7843 | 0.5167 | 0.7789 | 0.6568 |
+| A1 | 0.5120 | 0.7171 | 0.7112 | 0.3321 | 0.5171 |
+| A1b | 0.5211 | 0.7449 | 0.7147 | 0.3455 | 0.5211 |
+| A2 | 0.5984 | 0.7898 | 0.4046 | 0.7380 | 0.6204 |
+
+**Lecturas de D27, punto 5:**
+- **Arquitecturas** (media de E6 y E6b frente a media de E4 y E4b, en mAP50-95):
+  - RT-DETRv3 saca 0.8108 (rango 0.8038–0.8177), y YOLO26m 0.7204 (0.7200–0.7208).
+  - La diferencia es +0.0903 en global (margen 0.015), +0.0939 en ENA24 y +0.0824 en iNaturalist (margen 0.03): **queda por encima RT-DETRv3**, como en validación (+0.084).
+  - En mAP50 global, que es informativo: +0.0506.
+  - E7, que se informa aparte, saca 0.7288; RT-DETRv3 queda +0.0820 por encima.
+- **Tamaños de YOLO26** (mAP50-95 global; media de dos semillas y rango): nano 0.7377 (0.7366–0.7387), small 0.7239 (0.7203–0.7275) y medium 0.7204 (0.7200–0.7208).
+  - Nano − small = +0.0138: empate.
+  - Small − medium = +0.0035: empate.
+  - **Nano − medium = +0.0172: queda por encima nano** (margen 0.015).
+  - En validación los tres empataban (nano − medium = −0.0010). Es la única lectura de mAP que cambia respecto de validación, y pasa el margen por poco.
+- **Por imagen.** Solo se cuentan los pares cuyos intervalos de Wilson no se solapan. En falsas alarmas, "A > B" quiere decir que A da más.
+  - Entre los nueve modelos principales no se declara ninguna diferencia de recall por imagen, ni en ENA24, ni en iNaturalist, ni en global.
+  - En falsas alarmas, E3 > E6b en ENA24 (9 frente a 0 de 173) y E3 > E6 en global (13 frente a 2 de 265).
+  - Los nueve superan en recall por imagen al modelo COCO y a A1, A1b y A2, en ENA24 y en global. En iNaturalist superan a A1 y A1b, y A2 (0.99 con un umbral de 0.0212) supera a E4b, COCO, A1 y A1b.
+  - COCO da más falsas alarmas que E6, E6b y A1 en ENA24, y que E1, E3b, E6 y E6b en global. A2 da más que los otros once modelos, salvo COCO, en ENA24 y en global, y más que E1 y E6 en iNaturalist.
+- **Validación frente a prueba:** los nueve modelos principales pierden entre 0.002 (E1b) y 0.026 (E4b) de mAP50-95 global, como se esperaba.
+- **Modelo COCO sin entrenar:** en ENA24, 76/145 (0.52) con 13/173 falsas alarmas; en iNaturalist, 147/168 (0.88) con 9/92.
+- **Ablación** (D21 no se revisa con estas cifras), con el umbral solo por recall:
+
+| Modelo | Umbral | ENA24: recall por imagen | ENA24: falsas alarmas | iNat: recall por imagen | iNat: falsas alarmas |
+|---|---|---|---|---|---|
+| E1 | 0.3629 | 135/145 = 0.93 [0.88–0.96] | 6/173 | 156/168 = 0.93 [0.88–0.96] | 1/92 |
+| E1b | 0.4608 | 134/145 = 0.92 [0.87–0.96] | 6/173 | 158/168 = 0.94 [0.89–0.97] | 2/92 |
+| A1 | 0.1931 | 141/145 = 0.97 [0.93–0.99] | 5/173 | 92/168 = 0.55 [0.47–0.62] | 12/92 |
+| A1b | 0.1824 | 139/145 = 0.96 [0.91–0.98] | 10/173 | 113/168 = 0.67 [0.60–0.74] | 13/92 |
+
+  Al igualar el recall en ENA24, los modelos entrenados solo con ENA24 quedan como E1 y E1b en cámara trampa, con intervalos solapados. Pero en iNaturalist detectan 0.55 y 0.67 y pasan del 10 % de falsas alarmas (0.13 y 0.14). Es el mismo patrón que en validación.
+- **Umbral A** (informativo): E1, con 0.4960, detecta 132/145 en ENA24 con 6/173 falsas alarmas, y 154/168 en iNaturalist con 1/92. La tabla completa está en `salida_calcular_umbral_test.txt`.
+
+**md5 de los archivos de `docs/modelado/eval_final/`** (20 de noviembre, después de la lectura):
+
+| Archivo | md5 | En git |
+|---|---|---|
+| `detecciones_completas.csv.gz` | `8caf6bd20b31b4d25f8322fd64b7e2fc` | no (`*.gz`) |
+| `map_comun.csv` | `6a0be6bf9edad8cb08b881fb66c1c08b` | sí |
+| `modelos_evaluados.csv` | `e3628f4d1e1534bdef331f8ac4e9e8bb` | sí |
+| `salida_calcular_umbral_test.txt` | `2ea3cda2b3035b38427055ce1667e17b` | sí |
+| `umbrales_congelados.csv` | `5d63222c5a786d09105445ca7d346bb5` | sí |
+| `umbral_detecciones.csv.gz` | `40d97752af98b361808d16b4f93b1afc` | no (`*.gz`) |
+| `umbral_imagenes.csv` | `3832639094404d6d0b748a45ecbafadf` | sí |
+| `umbral_metricas.csv` | `c770bb82ca80fa10ddf8d764cffc7c74` | sí |
+| `umbral_opcion_b_test.csv` | `73a32e7a4d03fd5d1f91d4479e181ec6` | sí |
+| `umbral_opcion_b_val.csv` | `749f90a6a9e229f60fe1ccdd4dd054b6` | sí |
+| `umbral_solo_recall_test.csv` | `ae98c2dc6220a5dded2bb8c371b78bf6` | sí |
+| `rtdetrv3/e6b_rtdetrv3r18_s1_control_val_kaggle.csv` | `f1e1f234c95ba9ffa91c73d222a2ba76` | sí |
+| `rtdetrv3/e6b_rtdetrv3r18_s1_detecciones_test.csv.gz` | `3c81d2b57337123ef5245625741be143` | no (`*.gz`) |
+| `rtdetrv3/e6b_rtdetrv3r18_s1_detecciones_val_kaggle.csv.gz` | `2fe7ad14c1e023b2d61c4d55e44a9201` | no (`*.gz`) |
+| `rtdetrv3/e6b_rtdetrv3r18_s1_detecciones_wcs.csv.gz` | `85866d7a54fa8dc59bb6b8d79964956b` | no (`*.gz`) |
+| `rtdetrv3/e6b_rtdetrv3r18_s1_eval_test.log` | `725b431bf2157ab5ffde9b262f8fed18` | sí |
+| `rtdetrv3/e6b_rtdetrv3r18_s1_eval_val.log` | `df6d3b82d67182dc75c7fdce54406962` | sí |
+| `rtdetrv3/e6b_rtdetrv3r18_s1_eval_wcs.log` | `7f4ef24db9aab716a1e423d2a2d5d8c2` | sí |
+| `rtdetrv3/e6b_rtdetrv3r18_s1_exportacion_kaggle.txt` | `2d168602914f277bde6a17d4390e1b98` | sí |
+| `rtdetrv3/e6_rtdetrv3r18_s0_control_val.csv` | `e23116281846aca1dddbdf5f7f397599` | sí |
+| `rtdetrv3/e6_rtdetrv3r18_s0_control_val_kaggle.csv` | `7185753bd83efa4833002552c3264356` | sí |
+| `rtdetrv3/e6_rtdetrv3r18_s0_detecciones_test.csv.gz` | `50cfedb0b7ba2eb66befe546d8b7395b` | no (`*.gz`) |
+| `rtdetrv3/e6_rtdetrv3r18_s0_detecciones_val_cpu.csv.gz` | `5feaf24e088ac478568762adf040be93` | no (`*.gz`) |
+| `rtdetrv3/e6_rtdetrv3r18_s0_detecciones_val_kaggle.csv.gz` | `5698aa86e52d56f01a20df387c1cebd6` | no (`*.gz`) |
+| `rtdetrv3/e6_rtdetrv3r18_s0_detecciones_wcs.csv.gz` | `11df7972abd6117566307b08e7041511` | no (`*.gz`) |
+| `rtdetrv3/e6_rtdetrv3r18_s0_eval_test.log` | `53dc7d40242c6a8c25ba427123f0a8ee` | sí |
+| `rtdetrv3/e6_rtdetrv3r18_s0_eval_val.log` | `e1e096924d9cbf1e9656d1d98d9181bb` | sí |
+| `rtdetrv3/e6_rtdetrv3r18_s0_eval_wcs.log` | `5817bc1cb55cddf798f0768f01b687ec` | sí |
+| `rtdetrv3/e6_rtdetrv3r18_s0_exportacion.txt` | `eeb924231e4b6adfda5e538f1e7ce10f` | sí |
+| `rtdetrv3/e6_rtdetrv3r18_s0_exportacion_kaggle.txt` | `016873e0b8010d88e01011c8f9be49c1` | sí |
+| `rtdetrv3/entorno_exportacion.txt` | `8afa5a95d5716755eaf11402f8660f27` | sí |
+
+- **El conjunto de prueba se usó una sola vez, como fija D27.** Quedan WCS (punto 9.6) y el análisis de errores sobre prueba (punto 9.7).
+
 ---

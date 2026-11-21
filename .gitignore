@@ -75,3 +75,4 @@ venv_etiquetado/
 .DS_Store
 Thumbs.db
 data/dataset_proxy_v1.zip
+data/kaggle_subida/
