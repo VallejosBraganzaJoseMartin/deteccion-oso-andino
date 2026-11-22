@@ -1,0 +1,131 @@
+fase,clave,valor
+control,version_script,1
+control,md5_script,16d3e86b7f63ce0cc98ef0ebd95aabd4
+control,fecha,2026-11-21 18:28:07
+control,python,3.14.2
+control,pandas,3.0.0
+control,numpy,2.4.2
+control,Pillow,12.1.0
+control,opencv,4.13.0
+control,torch,2.12.1
+control,ultralytics,8.4.138
+control,device,cpu
+control,md5:wcs_oso_andino.csv,1dae44f4662b6d95b643929b923f8b1c
+control,md5:wcs_descarga.csv,c9f1cde9eff3ccf98b0d7834f43f1c79
+control,md5:revision_manual_wcs.csv,e4ec7c7659741a5ae111b5a8507385f9
+control,md5:umbrales_congelados.csv,5d63222c5a786d09105445ca7d346bb5
+control,md5_rtdetr:e6_rtdetrv3r18_s0,11df7972abd6117566307b08e7041511
+control,filas_rtdetr:e6_rtdetrv3r18_s0,125270
+control,md5_rtdetr:e6b_rtdetrv3r18_s1,85866d7a54fa8dc59bb6b8d79964956b
+control,filas_rtdetr:e6b_rtdetrv3r18_s1,138596
+control,md5_pesos:e1_n_deg0_s0,a78ade68ffe10ab005ec315e68b57c63
+control,ruta_pesos:e1_n_deg0_s0,modelos\e1_n_deg0_s0\e1_n_deg0_s0_best.pt
+control,referencia:e1_n_deg0_s0,docs\modelado\umbral_imagenes.csv (24d213b290bf42b5096c8906465029a5)
+control,dif_max:e1_n_deg0_s0,0.000075
+control,control:e1_n_deg0_s0,pasa
+control,md5_pesos:e1b_n_deg0_s1,1ed31424113b58582dd09733556fe087
+control,ruta_pesos:e1b_n_deg0_s1,modelos\e1b_n_deg0_s1\e1b_n_deg0_s1_best.pt
+control,referencia:e1b_n_deg0_s1,docs\modelado\umbral_imagenes.csv (24d213b290bf42b5096c8906465029a5)
+control,dif_max:e1b_n_deg0_s1,0.000051
+control,control:e1b_n_deg0_s1,pasa
+control,md5_pesos:e3_s_deg0_s0,cad6f718ed3005b6004c3631124bca71
+control,ruta_pesos:e3_s_deg0_s0,modelos\e3_s_deg0_s0\e3_s_deg0_s0_best.pt
+control,referencia:e3_s_deg0_s0,docs\modelado\umbral_imagenes.csv (24d213b290bf42b5096c8906465029a5)
+control,dif_max:e3_s_deg0_s0,0.000110
+control,control:e3_s_deg0_s0,pasa
+control,md5_pesos:e3b_s_deg0_s1,bc09f57078bb83f3698760ff6df699ee
+control,ruta_pesos:e3b_s_deg0_s1,modelos\e3b_s_deg0_s1\e3b_s_deg0_s1_best.pt
+control,referencia:e3b_s_deg0_s1,docs\modelado\umbral_imagenes.csv (24d213b290bf42b5096c8906465029a5)
+control,dif_max:e3b_s_deg0_s1,0.000050
+control,control:e3b_s_deg0_s1,pasa
+control,md5_pesos:e4_m_deg0_s0,36ddd50d26118dfde9f70aa6c403e301
+control,ruta_pesos:e4_m_deg0_s0,modelos\e4_m_deg0_s0\e4_m_deg0_s0_best.pt
+control,referencia:e4_m_deg0_s0,docs\modelado\umbral_imagenes.csv (24d213b290bf42b5096c8906465029a5)
+control,dif_max:e4_m_deg0_s0,0.000055
+control,control:e4_m_deg0_s0,pasa
+control,md5_pesos:e4b_m_deg0_s1,4263c30df34e7883082b7475aa00a4c4
+control,ruta_pesos:e4b_m_deg0_s1,modelos\e4b_m_deg0_s1\e4b_m_deg0_s1_best.pt
+control,referencia:e4b_m_deg0_s1,docs\modelado\umbral_imagenes.csv (24d213b290bf42b5096c8906465029a5)
+control,dif_max:e4b_m_deg0_s1,0.000088
+control,control:e4b_m_deg0_s1,pasa
+control,md5_pesos:e7_m_deg0_s0,399b0a7463f6cdbde2c6db83fe67d014
+control,ruta_pesos:e7_m_deg0_s0,modelos\e7_m_deg0_s0\e7_m_deg0_s0_best.pt
+control,referencia:e7_m_deg0_s0,docs\modelado\eval_e7\umbral_imagenes.csv (c916c7a12b50b64f92ca81589f37626f)
+control,dif_max:e7_m_deg0_s0,0.000052
+control,control:e7_m_deg0_s0,pasa
+control,md5_pesos:coco_n_sinentrenar,cf3cca69f04cf639bafdeb2644bd0843
+control,ruta_pesos:coco_n_sinentrenar,yolo26n.pt
+control,referencia:coco_n_sinentrenar,docs\modelado\eval_coco_ablacion\umbral_imagenes.csv (c5b07b4439d36310f29a4afd56db7d2a)
+control,dif_max:coco_n_sinentrenar,0.000092
+control,control:coco_n_sinentrenar,pasa
+control,md5_pesos:a1_n_ena24_s0,d0eb7e4354a3664318f1f3deb2ac59a9
+control,ruta_pesos:a1_n_ena24_s0,modelos\a1_n_ena24_s0\a1_n_ena24_s0_best.pt
+control,referencia:a1_n_ena24_s0,docs\modelado\eval_coco_ablacion\umbral_imagenes.csv (c5b07b4439d36310f29a4afd56db7d2a)
+control,dif_max:a1_n_ena24_s0,0.000051
+control,control:a1_n_ena24_s0,pasa
+control,md5_pesos:a1b_n_ena24_s1,9fcedb34804750df58b76233125335c6
+control,ruta_pesos:a1b_n_ena24_s1,modelos\a1b_n_ena24_s1\a1b_n_ena24_s1_best.pt
+control,referencia:a1b_n_ena24_s1,docs\modelado\eval_coco_ablacion\umbral_imagenes.csv (c5b07b4439d36310f29a4afd56db7d2a)
+control,dif_max:a1b_n_ena24_s1,0.000056
+control,control:a1b_n_ena24_s1,pasa
+control,md5_pesos:a2_n_inat_s0,9474e6f939c333638f1c5bff26262407
+control,ruta_pesos:a2_n_inat_s0,modelos\a2_n_inat_s0\a2_n_inat_s0_best.pt
+control,referencia:a2_n_inat_s0,docs\modelado\eval_coco_ablacion\umbral_imagenes.csv (c5b07b4439d36310f29a4afd56db7d2a)
+control,dif_max:a2_n_inat_s0,0.000055
+control,control:a2_n_inat_s0,pasa
+control,md5:wcs_fotos.csv,a9078cf378021813156cee122f1cbce8
+control,md5:wcs_control_cpu_val.csv,fe923665d49931b7ab01cb1a20869b42
+control,modelos_controlados,"e1_n_deg0_s0,e1b_n_deg0_s1,e3_s_deg0_s0,e3b_s_deg0_s1,e4_m_deg0_s0,e4b_m_deg0_s1,e7_m_deg0_s0,coco_n_sinentrenar,a1_n_ena24_s0,a1b_n_ena24_s1,a2_n_inat_s0"
+control,modelos_ausentes,
+control,control_pasa,sí
+detectar,version_script,1
+detectar,md5_script,16d3e86b7f63ce0cc98ef0ebd95aabd4
+detectar,fecha,2026-11-21 18:49:39
+detectar,python,3.14.2
+detectar,pandas,3.0.0
+detectar,numpy,2.4.2
+detectar,Pillow,12.1.0
+detectar,opencv,4.13.0
+detectar,torch,2.12.1
+detectar,ultralytics,8.4.138
+detectar,device,cpu
+detectar,md5_pesos:e1_n_deg0_s0,a78ade68ffe10ab005ec315e68b57c63
+detectar,md5_pesos:e1b_n_deg0_s1,1ed31424113b58582dd09733556fe087
+detectar,md5_pesos:e3_s_deg0_s0,cad6f718ed3005b6004c3631124bca71
+detectar,md5_pesos:e3b_s_deg0_s1,bc09f57078bb83f3698760ff6df699ee
+detectar,md5_pesos:e4_m_deg0_s0,36ddd50d26118dfde9f70aa6c403e301
+detectar,md5_pesos:e4b_m_deg0_s1,4263c30df34e7883082b7475aa00a4c4
+detectar,md5_pesos:e7_m_deg0_s0,399b0a7463f6cdbde2c6db83fe67d014
+detectar,md5_pesos:coco_n_sinentrenar,cf3cca69f04cf639bafdeb2644bd0843
+detectar,md5_pesos:a1_n_ena24_s0,d0eb7e4354a3664318f1f3deb2ac59a9
+detectar,md5_pesos:a1b_n_ena24_s1,9fcedb34804750df58b76233125335c6
+detectar,md5_pesos:a2_n_inat_s0,9474e6f939c333638f1c5bff26262407
+detectar,md5_rtdetr:e6_rtdetrv3r18_s0,11df7972abd6117566307b08e7041511
+detectar,filas_rtdetr:e6_rtdetrv3r18_s0,125270
+detectar,md5_rtdetr:e6b_rtdetrv3r18_s1,85866d7a54fa8dc59bb6b8d79964956b
+detectar,filas_rtdetr:e6b_rtdetrv3r18_s1,138596
+detectar,filas:e1_n_deg0_s0,1104
+detectar,fotos_con_deteccion:e1_n_deg0_s0,444
+detectar,filas:e1b_n_deg0_s1,1282
+detectar,fotos_con_deteccion:e1b_n_deg0_s1,452
+detectar,filas:e3_s_deg0_s0,1668
+detectar,fotos_con_deteccion:e3_s_deg0_s0,449
+detectar,filas:e3b_s_deg0_s1,1256
+detectar,fotos_con_deteccion:e3b_s_deg0_s1,457
+detectar,filas:e4_m_deg0_s0,1340
+detectar,fotos_con_deteccion:e4_m_deg0_s0,459
+detectar,filas:e4b_m_deg0_s1,1448
+detectar,fotos_con_deteccion:e4b_m_deg0_s1,453
+detectar,filas:e7_m_deg0_s0,1627
+detectar,fotos_con_deteccion:e7_m_deg0_s0,454
+detectar,filas:coco_n_sinentrenar,1340
+detectar,fotos_con_deteccion:coco_n_sinentrenar,393
+detectar,filas:a1_n_ena24_s0,1805
+detectar,fotos_con_deteccion:a1_n_ena24_s0,443
+detectar,filas:a1b_n_ena24_s1,2329
+detectar,fotos_con_deteccion:a1b_n_ena24_s1,449
+detectar,filas:a2_n_inat_s0,1276
+detectar,fotos_con_deteccion:a2_n_inat_s0,420
+detectar,modelos_detectados,"e1_n_deg0_s0,e1b_n_deg0_s1,e3_s_deg0_s0,e3b_s_deg0_s1,e4_m_deg0_s0,e4b_m_deg0_s1,e7_m_deg0_s0,coco_n_sinentrenar,a1_n_ena24_s0,a1b_n_ena24_s1,a2_n_inat_s0"
+detectar,md5:detecciones_wcs_ultralytics.csv,7a39b288510959ba895163e72d68ea5e
+detectar,detectar_completo,sí

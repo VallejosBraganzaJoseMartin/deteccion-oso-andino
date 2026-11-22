@@ -1,0 +1,26 @@
+==============================================================================================================
+evaluar_wcs.py versión 1 | fase detectar | 2026-11-21 18:49:39
+python 3.14.2 | pandas 3.0.0 | numpy 2.4.2 | Pillow 12.1.0 | opencv 4.13.0 | torch 2.12.1 | ultralytics 8.4.138
+En esta fase no se calcula ninguna métrica: solo se cuentan fotos y filas.
+
+== 1. Comprobaciones ==
+Pesos: los 11 modelos tienen el mismo md5 que en el control.
+Fotos de WCS: las 462 originales de data\raw\wcs\imagenes, por su ruta de LILA
+   e6_rtdetrv3r18_s0: e6_rtdetrv3r18_s0_detecciones_wcs.csv.gz, md5 11df7972abd6117566307b08e7041511 -> el registrado; 125270 filas (en Kaggle: 125270) en 462 de 462 fotos
+   e6b_rtdetrv3r18_s1: e6b_rtdetrv3r18_s1_detecciones_wcs.csv.gz, md5 85866d7a54fa8dc59bb6b8d79964956b -> el registrado; 138596 filas (en Kaggle: 138596) en 462 de 462 fotos
+
+== 2. Los modelos de Ultralytics por las fotos de WCS (cpu) ==
+   e1_n_deg0_s0         462 fotos, 1104 filas con confianza >= 0.001 en 444 fotos (1 clase: oso; 29 s)
+   e1b_n_deg0_s1        462 fotos, 1282 filas con confianza >= 0.001 en 452 fotos (1 clase: oso; 28 s)
+   e3_s_deg0_s0         462 fotos, 1668 filas con confianza >= 0.001 en 449 fotos (1 clase: oso; 47 s)
+   e3b_s_deg0_s1        462 fotos, 1256 filas con confianza >= 0.001 en 457 fotos (1 clase: oso; 44 s)
+   e4_m_deg0_s0         462 fotos, 1340 filas con confianza >= 0.001 en 459 fotos (1 clase: oso; 99 s)
+   e4b_m_deg0_s1        462 fotos, 1448 filas con confianza >= 0.001 en 453 fotos (1 clase: oso; 98 s)
+   e7_m_deg0_s0         462 fotos, 1627 filas con confianza >= 0.001 en 454 fotos (1 clase: oso; 94 s)
+   coco_n_sinentrenar   462 fotos, 1340 filas con confianza >= 0.001 en 393 fotos (80 clases; solo [21] = bear; 26 s)
+   a1_n_ena24_s0        462 fotos, 1805 filas con confianza >= 0.001 en 443 fotos (1 clase: oso; 25 s)
+   a1b_n_ena24_s1       462 fotos, 2329 filas con confianza >= 0.001 en 449 fotos (1 clase: oso; 24 s)
+   a2_n_inat_s0         462 fotos, 1276 filas con confianza >= 0.001 en 420 fotos (1 clase: oso; 25 s)
+
+detecciones_wcs_ultralytics.csv: 16475 filas, 2.19 MB, md5 7a39b288510959ba895163e72d68ea5e; leído de vuelta: idéntico
+Terminado en 9.0 min. Siguiente: commit de la carpeta docs\modelado\eval_final\wcs (las detecciones con fecha anterior a la lectura) y después --fase lectura.

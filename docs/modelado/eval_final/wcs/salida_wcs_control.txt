@@ -1,0 +1,47 @@
+==============================================================================================================
+evaluar_wcs.py versión 1 | fase control | 2026-11-21 18:28:07
+python 3.14.2 | pandas 3.0.0 | numpy 2.4.2 | Pillow 12.1.0 | opencv 4.13.0 | torch 2.12.1 | ultralytics 8.4.138
+En esta fase ningún modelo pasa por las fotos de WCS.
+
+== 1. Lista de fotos de WCS (D27, puntos 2 y 7.5) ==
+Unión de revision_manual_wcs.csv con las fotos originales por los campos del nombre de cada copia: 462 de 462
+   con oso 362, sin oso 41, dudosas 59 (se esperan 362, 41 y 59)
+   secuencias 40, 35 con alguna foto con oso (se esperan 40 y 35); eventos 13 (todos con oso: 13); ubicaciones 8 (con oso: 8)
+   de las 403 que se evalúan: de noche por la hora 16 con oso y 0 sin oso; en escala de grises 236 con oso y 18 sin oso (informativo)
+   (informativo) la columna copia_revision habría dado otra foto en 48 filas, de las secuencias bol-020-d0017-22, bol-020-d0018-3, bol-020-d0018-6
+
+== 2. Cada copia contra su original ==
+   ubicación 3429: 135 copias comparadas con las 135 fotos de la ubicación (51 s)
+   ubicación 3430: 120 copias comparadas con las 120 fotos de la ubicación (93 s)
+   ubicación 3439: 90 copias comparadas con las 90 fotos de la ubicación (120 s)
+   ubicación 3902: 46 copias comparadas con las 46 fotos de la ubicación (130 s)
+   ubicación 3905: 14 copias comparadas con las 14 fotos de la ubicación (132 s)
+   ubicación 3906: 24 copias comparadas con las 24 fotos de la ubicación (137 s)
+   ubicación 3907: 30 copias comparadas con las 30 fotos de la ubicación (142 s)
+   ubicación 3913: 3 copias comparadas con las 3 fotos de la ubicación (143 s)
+Copias que se parecen más a su original que a cualquier otra foto de su ubicación: 462 de 462
+   diferencia media de gris con su original (0 a 255, a 800 x 600): mediana 0.58, máxima 0.87; razón con la siguiente más parecida: mínima 2.60, mediana 6.98
+   las tres copias con menos margen: wcs_134_3429_s08_f04_1839.jpg (0.57 frente a 1.49 de 1838.jpg); wcs_133_3429_s08_f03_1838.jpg (0.57 frente a 1.49 de 1839.jpg); wcs_263_3439_s19_f08_0620.jpg (0.54 frente a 1.45 de 0618.jpg)
+
+== 3. Umbrales congelados y detecciones de RT-DETRv3 sobre WCS ==
+docs/modelado/eval_final/umbrales_congelados.csv: md5 5d63222c5a786d09105445ca7d346bb5 -> el registrado; 13 modelos
+   e6_rtdetrv3r18_s0: e6_rtdetrv3r18_s0_detecciones_wcs.csv.gz, md5 11df7972abd6117566307b08e7041511 -> el registrado; 125270 filas (en Kaggle: 125270) en 462 de 462 fotos
+   e6b_rtdetrv3r18_s1: e6b_rtdetrv3r18_s1_detecciones_wcs.csv.gz, md5 85866d7a54fa8dc59bb6b8d79964956b -> el registrado; 138596 filas (en Kaggle: 138596) en 462 de 462 fotos
+
+== 4. Control 7.4: los modelos de Ultralytics en cpu con las 598 fotos de validación ==
+Fotos de validación en data\processed\images\val: 598 (se esperan 598)
+modelo               referencia                           dif. mediana       p99    máxima  >0.0001  >0.001  cambian  resultado
+e1_n_deg0_s0         septiembre (24d213b2)                    0.000010  0.000049  0.000075        0       0        0  repite   (1 clase: oso; 36 s)
+e1b_n_deg0_s1        septiembre (24d213b2)                    0.000013  0.000049  0.000051        0       0        0  repite   (1 clase: oso; 31 s)
+e3_s_deg0_s0         septiembre (24d213b2)                    0.000017  0.000049  0.000110        1       0        0  repite   (1 clase: oso; 57 s)
+e3b_s_deg0_s1        septiembre (24d213b2)                    0.000014  0.000049  0.000050        0       0        0  repite   (1 clase: oso; 56 s)
+e4_m_deg0_s0         septiembre (24d213b2)                    0.000015  0.000049  0.000055        0       0        0  repite   (1 clase: oso; 124 s)
+e4b_m_deg0_s1        septiembre (24d213b2)                    0.000013  0.000050  0.000088        0       0        0  repite   (1 clase: oso; 123 s)
+e7_m_deg0_s0         eval_e7 (c916c7a1)                       0.000011  0.000049  0.000052        0       0        0  repite   (1 clase: oso; 123 s)
+coco_n_sinentrenar   eval_coco_ablacion (c5b07b44)            0.000017  0.000050  0.000092        0       0        0  repite   (80 clases; solo [21] = bear; 34 s)
+a1_n_ena24_s0        eval_coco_ablacion (c5b07b44)            0.000017  0.000049  0.000051        0       0        0  repite   (1 clase: oso; 34 s)
+a1b_n_ena24_s1       eval_coco_ablacion (c5b07b44)            0.000015  0.000049  0.000056        0       0        0  repite   (1 clase: oso; 32 s)
+a2_n_inat_s0         eval_coco_ablacion (c5b07b44)            0.000013  0.000050  0.000055        0       0        0  repite   (1 clase: oso; 33 s)
+
+EL CONTROL PASA: los 11 modelos repiten su validación con 0.001 o menos. Siguiente fase: detectar.
+Salidas: wcs_fotos.csv, wcs_control_cpu_val.csv, wcs_registro.csv y salida_wcs_control.txt en docs\modelado\eval_final\wcs. Tiempo: 13.8 min
