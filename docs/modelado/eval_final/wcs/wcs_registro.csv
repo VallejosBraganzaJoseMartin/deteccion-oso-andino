@@ -129,3 +129,24 @@ detectar,fotos_con_deteccion:a2_n_inat_s0,420
 detectar,modelos_detectados,"e1_n_deg0_s0,e1b_n_deg0_s1,e3_s_deg0_s0,e3b_s_deg0_s1,e4_m_deg0_s0,e4b_m_deg0_s1,e7_m_deg0_s0,coco_n_sinentrenar,a1_n_ena24_s0,a1b_n_ena24_s1,a2_n_inat_s0"
 detectar,md5:detecciones_wcs_ultralytics.csv,7a39b288510959ba895163e72d68ea5e
 detectar,detectar_completo,sí
+lectura,version_script,1
+lectura,md5_script,16d3e86b7f63ce0cc98ef0ebd95aabd4
+lectura,fecha,2026-11-21 19:03:32
+lectura,repeticion,no
+lectura,python,3.14.2
+lectura,pandas,3.0.0
+lectura,numpy,2.4.2
+lectura,Pillow,12.1.0
+lectura,opencv,4.13.0
+lectura,torch,2.12.1
+lectura,ultralytics,8.4.138
+lectura,md5:wcs_fotos.csv,a9078cf378021813156cee122f1cbce8
+lectura,md5:detecciones_wcs_ultralytics.csv,7a39b288510959ba895163e72d68ea5e
+lectura,md5_rtdetr:e6_rtdetrv3r18_s0,11df7972abd6117566307b08e7041511
+lectura,filas_rtdetr:e6_rtdetrv3r18_s0,125270
+lectura,md5_rtdetr:e6b_rtdetrv3r18_s1,85866d7a54fa8dc59bb6b8d79964956b
+lectura,filas_rtdetr:e6b_rtdetrv3r18_s1,138596
+lectura,md5:wcs_por_foto.csv,be06204c0e3f675fc83e62ddb6512377
+lectura,md5:wcs_metricas.csv,158708c2472a37d49185305114f44721
+lectura,modelos_leidos,"e1_n_deg0_s0,e1b_n_deg0_s1,e3_s_deg0_s0,e3b_s_deg0_s1,e4_m_deg0_s0,e4b_m_deg0_s1,e7_m_deg0_s0,e6_rtdetrv3r18_s0,e6b_rtdetrv3r18_s1,coco_n_sinentrenar,a1_n_ena24_s0,a1b_n_ena24_s1,a2_n_inat_s0"
+lectura,modelos_ausentes,
