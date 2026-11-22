@@ -1,0 +1,155 @@
+== listar_errores.py versión 2: prueba ('test') ==
+Python 3.14.2 | pandas 3.0.0 | numpy 2.4.2 | Pillow 12.1.0
+Entradas y su md5:
+   3832639094404d6d0b748a45ecbafadf  docs\modelado\eval_final\umbral_imagenes.csv
+   40d97752af98b361808d16b4f93b1afc  docs\modelado\eval_final\umbral_detecciones.csv.gz
+   73a32e7a4d03fd5d1f91d4479e181ec6  docs\modelado\eval_final\umbral_opcion_b_test.csv
+   5d63222c5a786d09105445ca7d346bb5  docs\modelado\eval_final\umbrales_congelados.csv
+Modelos (9) y umbral B congelado: E1 0.3629, E1b 0.4608, E3 0.4037, E3b 0.4305, E4 0.2559, E4b 0.5009, E7 0.4552, E6 0.842, E6b 0.8213
+Fotos de prueba: 578 (313 con oso y 349 cajas; ENA24 318, iNaturalist 260) -> coinciden con el informe de preparación
+Control contra umbral_opcion_b_test.csv: umbrales y conteos idénticos (9 modelos, ENA24 e iNaturalist)
+Tamaño de las fotos frente a umbral_imagenes.csv: igual en todas
+Fotos de ENA24 de prueba encontradas en el JSON: 318 de 318
+Negativos de otras especies de iNaturalist encontrados en el registro: 77 de 77
+
+Fotos con oso sin aviso, por modelo:
+             E1  E1b  E3  E3b  E4  E4b  E7  E6  E6b
+particion                                          
+ena24_dia     6    5   3    4   3    4   2   4    3
+ena24_noche   4    6   7    4   5    7   6   4    5
+inat         12   10   9   12   9   15  11  11    9
+
+Falsas alarmas, por modelo:
+             E1  E1b  E3  E3b  E4  E4b  E7  E6  E6b
+particion                                          
+ena24_dia     3    3   6    2   4    3   2   1    0
+ena24_noche   3    3   3    3   3    3   3   0    0
+inat          1    2   4    2   5    2   4   1    3
+
+Fotos con oso con error en al menos un modelo, según en cuántos de los 9 modelos falla:
+n_modelos     1   2  3  4  5  6  7  8  9  total
+particion                                      
+ena24_dia     7   4  0  1  0  1  0  0  1     14
+ena24_noche   8   6  2  1  1  1  1  0  0     20
+inat         15   5  3  4  3  0  1  1  2     34
+total        30  15  5  6  4  2  2  1  3     68
+
+Fotos sin oso con error en al menos un modelo, según en cuántos de los 9 modelos falla:
+n_modelos     1  2  3  5  6  7  total
+particion                            
+ena24_dia     4  2  0  2  1  0      9
+ena24_noche   0  0  0  0  0  3      3
+inat          6  3  2  0  1  0     12
+total        10  5  2  2  2  3     24
+
+Tamaño del oso tal como lo ve la red (lado menor de la caja más pequeña, en px a 640):
+  ENA24:
+                    todas  perdidas por >= 1 modelo  perdidas por E1
+    lado_min_px640                                                  
+    < 16                0                         0                0
+    16-32               2                         0                0
+    32-64               9                         0                0
+    >= 64             134                        34               10
+  iNaturalist:
+                    todas  perdidas por >= 1 modelo  perdidas por E1
+    lado_min_px640                                                  
+    < 16                2                         1                1
+    16-32              12                         6                2
+    32-64              22                         6                2
+    >= 64             132                        21                7
+
+Falsas alarmas por tipo de negativo, como en la columna 'negativo' de la tabla (fotos distintas):
+    negativo
+    otra especie (iNat)    12
+    Dog                     8
+    Bobcat                  2
+    American Crow           1
+    Eastern Chipmunk        1
+
+Fotos con oso que pierde E1 (modelo de la aplicación), en el orden de la tabla y de las copias:
+copia                      archivo   partición conf. E1 lado px640 fallan             modelos que fallan
+  001               ena24_9621.jpg   ena24_dia   0.0000        333    9/9 E1 E1b E3 E3b E4 E4b E7 E6 E6b
+  002               ena24_9619.jpg   ena24_dia   0.0278        263    6/9            E1 E1b E3 E3b E4 E6
+  003               ena24_9438.jpg   ena24_dia   0.1296        331    4/9                   E1 E3b E4 E7
+  005               ena24_9195.jpg   ena24_dia   0.0405        356    2/9                         E1 E3b
+  006               ena24_9234.jpg   ena24_dia   0.3386        151    2/9                          E1 E3
+  009               ena24_9016.jpg   ena24_dia   0.2657         95    1/9                             E1
+  015               ena24_8918.jpg ena24_noche   0.0613        430    7/9        E1 E1b E3 E3b E4 E4b E7
+  018               ena24_9135.jpg ena24_noche   0.0867         79    4/9                  E1 E1b E7 E6b
+  020               ena24_9145.jpg ena24_noche   0.2334        456    3/9                      E1 E1b E4
+  028               ena24_9094.jpg ena24_noche   0.1317        233    1/9                             E1
+  035 inat_324591523_587527930.jpg        inat   0.0052        222    9/9 E1 E1b E3 E3b E4 E4b E7 E6 E6b
+  036   inat_47272875_74973262.jpg        inat   0.0020        149    9/9 E1 E1b E3 E3b E4 E4b E7 E6 E6b
+  037 inat_175460020_304936660.jpg        inat   0.0000         32    8/9     E1 E1b E3 E4 E4b E7 E6 E6b
+  038   inat_58910805_94086278.jpg        inat   0.0560         65    7/9        E1 E1b E3 E3b E4 E6 E6b
+  039 inat_287330384_516628722.jpg        inat   0.0099        156    5/9               E1 E3 E3b E4b E7
+  041 inat_351598168_641643330.jpg        inat   0.0000         59    5/9                E1 E3 E4 E4b E7
+  042 inat_196860866_346574052.jpg        inat   0.3577        120    4/9                  E1 E1b E3 E3b
+  044 inat_302629230_545409457.jpg        inat   0.0045         13    4/9                  E1 E1b E4 E4b
+  049 inat_143217786_245594579.jpg        inat   0.3097         96    2/9                          E1 E3
+  056 inat_198577276_350030978.jpg        inat   0.0646         75    1/9                             E1
+  057 inat_202169436_357007614.jpg        inat   0.3028         54    1/9                             E1
+  062 inat_334450549_607365726.jpg        inat   0.3403         19    1/9                             E1
+
+Falsas alarmas de E1:
+copia                         archivo   partición                  negativo conf. E1 fallan      modelos que fallan
+  069                  ena24_5212.jpg   ena24_dia               Dog (ENA24)   0.7927    6/9     E1 E3 E3b E4 E4b E7
+  070                  ena24_5604.jpg   ena24_dia               Dog (ENA24)   0.7442    5/9        E1 E1b E3 E4 E4b
+  071                  ena24_8398.jpg   ena24_dia     American Crow (ENA24)   0.6451    5/9         E1 E3 E4 E4b E7
+  078                  ena24_5649.jpg ena24_noche               Dog (ENA24)   0.9089    7/9 E1 E1b E3 E3b E4 E4b E7
+  079                  ena24_5651.jpg ena24_noche               Dog (ENA24)   0.9055    7/9 E1 E1b E3 E3b E4 E4b E7
+  080                  ena24_5652.jpg ena24_noche               Dog (ENA24)   0.8990    7/9 E1 E1b E3 E3b E4 E4b E7
+  091 inatneg_380156256_695462492.jpg        inat Lycalopex culpaeus (iNat)   0.6893    1/9                      E1
+
+Fotos con oso sin aviso en los 9 modelos: 001 ena24_9621.jpg (ENA24 dia), 035 inat_324591523_587527930.jpg (iNaturalist), 036 inat_47272875_74973262.jpg (iNaturalist)
+
+Falsas alarmas en los 9 modelos: ninguna
+
+Falsas alarmas por tipo de negativo, con la especie de iNaturalist (fotos sin oso de prueba):
+                                        fotos  con alarma en algún modelo  con alarma en E1
+    negativo                                                                               
+    Dog (ENA24)                            38                           8                 5
+    Tapirus pinchaque (iNat)               11                           6                 0
+    Bobcat (ENA24)                         55                           2                 0
+    Puma concolor (iNat)                   17                           2                 0
+    Canis familiaris (iNat)                 5                           2                 0
+    Lycalopex culpaeus (iNat)              11                           1                 1
+    Odocoileus virginianus (iNat)           7                           1                 0
+    American Crow (ENA24)                   2                           1                 1
+    Eastern Chipmunk (ENA24)                1                           1                 0
+    Coyote (ENA24)                         34                           0                 0
+    White_Tailed_Deer (ENA24)              23                           0                 0
+    rastro o paisaje (iNat)                15                           0                 0
+    Bos taurus (iNat)                      11                           0                 0
+    Chicken, White_Tailed_Deer (ENA24)      8                           0                 0
+    Ovis aries (iNat)                       8                           0                 0
+    Equus caballus (iNat)                   7                           0                 0
+    Domestic Cat (ENA24)                    5                           0                 0
+    Horse (ENA24)                           2                           0                 0
+    Chicken (ENA24)                         1                           0                 0
+    Eastern Fox Squirrel (ENA24)            1                           0                 0
+    Eastern Gray Squirrel (ENA24)           1                           0                 0
+    Grey Fox (ENA24)                        1                           0                 0
+    Woodchuck (ENA24)                       1                           0                 0
+
+Sensibilidad de E1 al umbral (informativa, como en validación: el umbral no cambia, D27 punto 6).
+Fotos con alguna caja por encima del umbral, aunque la caja no caiga sobre el oso:
+    umbral con oso, ENA24 con oso, iNat con oso, total falsas alarmas, ENA24 falsas alarmas, iNat
+0.3629 (B)        135/145       156/168        291/313                 6/173                 1/92
+    0.2000        138/145       160/168        298/313                 7/173                 1/92
+    0.1000        140/145       160/168        300/313                 7/173                 4/92
+    0.0500        142/145       162/168        304/313                 7/173                 5/92
+    0.0100        144/145       162/168        306/313                12/173                13/92
+
+Tabla: docs\modelado\eval_final\errores_test.csv (92 fotos)
+Copias dibujadas: data\errores_test\osos_perdidos y data\errores_test\falsas_alarmas
+Mosaicos:
+   data\errores_test\mosaico_osos_perdidos_01.jpg
+   data\errores_test\mosaico_osos_perdidos_02.jpg
+   data\errores_test\mosaico_osos_perdidos_03.jpg
+   data\errores_test\mosaico_osos_perdidos_04.jpg
+   data\errores_test\mosaico_osos_perdidos_05.jpg
+   data\errores_test\mosaico_osos_perdidos_06.jpg
+   data\errores_test\mosaico_falsas_alarmas_01.jpg
+   data\errores_test\mosaico_falsas_alarmas_02.jpg
+Este resumen: docs\modelado\eval_final\salida_errores_test.txt
