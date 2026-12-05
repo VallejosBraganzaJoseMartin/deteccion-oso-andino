@@ -506,6 +506,49 @@ Escrito el 18 de noviembre de 2026, antes de tocar el conjunto de prueba y antes
 - **Resultado principal (punto 4):** E1 cumple 5 de las 6 metas en ENA24 de prueba. El recall por imagen es 0.931 (135/145, intervalo [0.878–0.962]): no se alcanza en la estimación puntual, y el intervalo cruza la meta. Se reporta tal cual.
 - **Quedan** el 9.6 (WCS) y el 9.7 (análisis de errores sobre prueba).
 
+
+**Nota del 21 de noviembre: ejecución del punto 9.6 (WCS).**
+- **Script:** `scripts/evaluar_wcs.py` versión 1. Se probó con datos sintéticos y se corrió en el equipo local en tres fases: control, detección y lectura.
+- **Controles 7.4 y 7.5: pasan.**
+  - La revisión a ojo da 362, 41 y 59 fotos, unidas a las originales por el nombre de cada copia.
+  - Cada copia se parece más a su original que a cualquier otra foto de su ubicación.
+  - Los 11 modelos de YOLO26 repiten en CPU la confianza máxima de las 598 fotos de validación con 0.00011 o menos, y ninguna foto cambia de decisión. No hizo falta Kaggle (punto 8).
+- **Commits:**
+  - `b76bad4` (19:02:01 −05:00): el control y las detecciones de YOLO26, antes de la lectura;
+  - `9da7776` (19:08:06 −05:00): la lectura, hecha una sola vez, sin `--permitir-ausentes` ni `--sobrescribir`.
+- **No cambió ningún umbral, modelo ni regla.**
+- **Resultado** (se describe, puntos 3 y 5): E1 avisa en 328 de 362 fotos con oso (0.91 [0.87–0.93], intervalo optimista), en 33 de 35 secuencias y en los 13 eventos, con 4 falsas alarmas en 41 fotos sin oso. Los 13 modelos avisan en los 13 eventos.
+- **Se declara una desviación del orden del punto 9.1.**
+  - El punto 9.1 pedía el script de WCS y `listar_errores.py` con `--conjunto` probados antes de tocar prueba. El script de WCS se escribió después de la lectura de prueba (20 de noviembre), y `listar_errores.py` sigue pendiente.
+  - El script aplica solo lo que fijan los puntos 2, 3, 5, 7.4, 7.5 y 8 y la nota del 20 de noviembre, sin ninguna elección que dependa de prueba. Prueba y WCS no comparten fotos.
+  - Las decisiones de detalle del script están en la tabla de decisiones operativas.
+- **Queda** el 9.7 (análisis de errores sobre prueba).
+
+
+**Nota del 21 de noviembre (noche): ejecución del punto 9.7 (análisis de errores sobre prueba).**
+- **Script:** `scripts/listar_errores.py` versión 2, con `--conjunto` y los umbrales de `umbrales_congelados.csv`. Se probó con datos sintéticos, y con validación repite `errores_val.csv` byte a byte. Se guardó en git antes de correrlo sobre prueba (`08d254f`, 21:13:19 −05:00), con las decisiones del análisis en el mensaje del commit.
+- **Decisiones previas:**
+  - cuentan los 9 modelos principales;
+  - se lee con los puntos 5 y 6;
+  - las causas se clasifican a ojo, con las categorías de validación, una por foto;
+  - las etiquetas dudosas se anotan sin corregirlas.
+
+  Las propuso Claude, y el estudiante, con poco tiempo, delegó en Claude la decisión.
+- **Control: pasa.** Las cuatro entradas tienen el md5 registrado, las 578 fotos coinciden con el informe, y los umbrales y conteos de los 9 modelos son los de la lectura del 20 de noviembre.
+- **No cambió ningún umbral, modelo ni regla.** No se corrió ningún modelo: el análisis usa las detecciones guardadas el 20 de noviembre.
+- **Resultado** (se describe, puntos 5 y 6):
+  - E1 pierde 22 fotos con oso. En ENA24, las 10 son osos pegados al lente o cortados por el borde, y ninguno mide menos de 64 px a 640.
+  - Solo 3 de las 22 fallan en los 9 modelos. YOLO26 y RT-DETRv3 fallan en fotos distintas.
+  - Las falsas alarmas de E1 son sobre todo perros oscuros (5 de 7).
+- **Se declara:**
+  - prueba tiene dos pares de fotos repetidas, cada uno entero en prueba, así que no hay fuga;
+  - un oso de prueba está sobre una rejilla, y iNaturalist no lo marca como cautivo;
+  - la clasificación de causas la hizo Claude, y marcó 7 como dudosas.
+
+  Las salidas están en `df8e33f` (21:32:30 −05:00). Detalle en `experimentos.md`.
+- **Lo que puede orientar la iteración 2** se declara en `experimentos.md`: osos pegados al lente o cortados en el material etiquetado, perros oscuros y tapir como negativos, y D20 a revisar si las cámaras miran paisaje abierto.
+- **El punto 9 queda completo.**
+
 ---
 ## Decisiones operativas
 
@@ -573,3 +616,14 @@ Decisiones de menor alcance, registradas para trazabilidad. Ninguna requiere jus
 | 2026-11-20 | `exportar_rtdetrv3_kaggle.py` no se corrige después de correrlo; si se vuelve a usar, antes se corrige el nombre interno del gzip | El archivo guardado en el repositorio tiene que ser el que corrió | Ninguno |
 | 2026-11-20 | Después de los controles de D27 y antes de la lectura de prueba, commit de las salidas del cuaderno (`2f24c2c`) | Deja con fecha que la lectura usa esos archivos, como `95f5d13` con el protocolo | Ninguno |
 | 2026-11-20 | Los `.gz` de la evaluación final no se fuerzan en git (`.gitignore`, línea 55): se registran sus md5, se copian al disco externo y se conservan las versiones de Kaggle que los produjeron | Son identificables y tienen copias con fecha anterior a la lectura | Ninguno |
+| 2026-11-21 | WCS se corre en tres fases (control, detección y lectura), con un commit de las detecciones antes de la lectura (`b76bad4`) y otro con la lectura (`9da7776`) | Deja con fecha que la lectura usó esas detecciones, como con prueba (`2f24c2c` y `ddca03b`) | Ninguno |
+| 2026-11-21 | Los modelos de YOLO26 pasan por las 462 fotos de WCS, dudosas incluidas; las métricas usan solo las 403 de D27 | Las detecciones quedan completas y fijadas antes de la lectura. Las 59 dudosas no entran en ninguna cifra (D27, punto 2) | Ninguno |
+| 2026-11-21 | Antes de cargar ningún modelo, cada copia revisada se compara con su foto original: tiene que parecerse más a la suya que a cualquier otra foto de su ubicación (diferencia media de gris a 800 x 600, sin la banda de texto ni las cajas verdes) | Comprueba con el contenido de las fotos la unión por el nombre de la copia (nota del 20 de noviembre en D27), sin depender de ninguna tabla | Ninguno |
+| 2026-11-21 | En WCS, la confianza máxima de YOLO26 se redondea a 4 decimales en float32, como hace el cuaderno al escribir `umbral_imagenes.csv`; la de RT-DETRv3, en float64, como la lee el cuaderno | Así la comparación con el umbral es la misma que en validación y prueba. En float64, alguna foto pegada al umbral podría cambiar de decisión | Ninguno |
+| 2026-11-21 | `detecciones_wcs_ultralytics.csv` va sin comprimir y entra en git (16 475 filas, 2.19 MB) | `.gitignore` ignora `*.gz` | Ninguno |
+| 2026-11-21 | El análisis de errores sobre prueba cuenta los 9 modelos principales (E1, E1b, E3, E3b, E4, E4b, E7, E6 y E6b) | COCO y la ablación no cumplen la regla B y taparían el conteo de coincidencias | Ninguno |
+| 2026-11-21 | Las causas de los errores de prueba se clasifican a ojo sobre los mosaicos, con las categorías de validación y una causa principal por foto, y quedan en `causas_errores_test.csv` con una columna de dudas. La clasificación la hizo Claude | El mismo método que en validación (D27, punto 9.7), con las dudas a la vista | Ninguno |
+| 2026-11-21 | En prueba, las etiquetas dudosas se anotan y no se corrigen ni se recalcula nada | Corregir etiquetas de prueba después de leerla cambiaría las cifras de la lectura (D27, punto 6) | Ninguno |
+| 2026-11-21 | Dos commits para el análisis de errores: el script, antes de correrlo sobre prueba (`08d254f`), y las salidas, después (`df8e33f`) | Deja con fecha que el método y las decisiones son anteriores al análisis, como con prueba y con WCS | Ninguno |
+| 2026-11-21 | Los scripts que comparan con `umbrales_congelados.csv` leen los umbrales como texto y los pasan con `float()` de Python | pandas lee `0.16879999999999998` como `0.1687999999999999`, y `float()` lo lee exacto. No cambia ninguna decisión | Ninguno |
+| 2026-11-21 | Las fotos repetidas de prueba (dos pares) se declaran y no se quitan | Prueba se usó una sola vez y no se cambia (D27). Cada par está entero en prueba, así que no hay fuga | Ninguno |

@@ -1305,4 +1305,275 @@ GPU consumida en RT-DETRv3: unas 4 horas hasta el lanzamiento de E6 (entorno, E6
 
 - **El conjunto de prueba se usó una sola vez, como fija D27.** Quedan WCS (punto 9.6) y el análisis de errores sobre prueba (punto 9.7).
 
+### Evaluación externa con WCS (2026-11-21)
+
+- **Protocolo:** D27, puntos 2, 3, 5, 7.4, 7.5, 8 y 9.6, con la nota del 20 de noviembre (35 secuencias con oso; unión por el nombre de la copia).
+  - WCS no es criterio de éxito y se presenta aparte del proxy.
+  - Las diferencias entre modelos solo se describen. El intervalo por imagen es optimista y la noche no se interpreta.
+- **Script:** `scripts/evaluar_wcs.py` versión 1, en el equipo del estudiante (Python 3.14.2, torch 2.12.1 en CPU, Ultralytics 8.4.138, pandas 3.0.0). Tiene tres fases: control, detectar y lectura.
+- **Pruebas antes de usarlo,** en el entorno de Claude (Python 3.14.6, torch 2.15.0 en CPU, Ultralytics 8.4.138, pandas 3.0.0):
+  - **Banco sintético:**
+    - las tablas reales de WCS y `umbrales_congelados.csv`;
+    - 462 fotos sintéticas, con sus copias hechas por `copia_revision` de `descargar_wcs.py`;
+    - 598 fotos de validación con los nombres y tamaños reales;
+    - modelos de una clase entrenados 2 épocas;
+    - referencias `umbral_imagenes.csv` hechas con el código del cuaderno;
+    - detecciones sintéticas de RT-DETRv3.
+  - **Pasada completa:** el control pasa (diferencia máxima 0.00005, que es el redondeo a 4 decimales), las detecciones se leen de vuelta idénticas y un verificador independiente rehace la lectura con 0 diferencias.
+  - **Prueba de estrés:** confianzas de YOLO26 a ±0.00015 del umbral y empates exactos. En 16 fotos, redondear en float32 o en float64 daría otra decisión; el script sigue al cuaderno (float32).
+  - **19 caminos de fallo,** todos detenidos con su mensaje:
+    - copias que faltan, sobran, están en otra carpeta o están intercambiadas dentro de una ráfaga;
+    - md5 distintos;
+    - una referencia apartada 0.0015;
+    - pesos ausentes o cambiados después del control;
+    - fases fuera de orden;
+    - detecciones alteradas;
+    - repetir la lectura.
+- **Control (21 de noviembre, 18:28; 13.8 minutos):** pasa.
+  - **Lista:** 462 de 462 fotos unidas por el nombre de la copia.
+    - 362 con oso, 41 sin oso y 59 dudosas.
+    - 40 secuencias, 35 con oso; 13 eventos y 8 ubicaciones.
+    - De las 403 evaluadas, 16 son de noche (todas con oso). En escala de grises hay 236 con oso y 18 sin oso.
+    - La columna `copia_revision` habría dado otra foto en 48 filas, como se sabía.
+  - **Copias:** las 462 se parecen más a su original que a cualquier otra foto de su ubicación.
+    - Diferencia media de gris con su original: mediana 0.58 y máxima 0.87.
+    - Razón con la foto siguiente más parecida: mínima 2.60 y mediana 6.98. La mínima es entre dos fotos seguidas de una ráfaga: `wcs_133` y `wcs_134` de la ubicación 3429, secuencia 8 (0.57 frente a 1.49).
+  - **md5:** `umbrales_congelados.csv` (`5d63222c…`) y las detecciones de RT-DETRv3 sobre WCS (`11df7972…` y `85866d7a…`, con 125 270 y 138 596 filas) son los registrados.
+  - **Control 7.4,** los 11 modelos de Ultralytics en CPU sobre las 598 fotos de validación:
+    - Todos repiten su referencia: septiembre para E1 a E4b, `eval_e7` para E7 y `eval_coco_ablacion` para COCO, A1, A1b y A2.
+    - La diferencia máxima por modelo va de 0.000050 (E3b) a 0.000110 (E3). Solo una foto de E3 pasa de 0.0001, ninguna de 0.001, y ninguna cambia de decisión.
+- **Detección (18:49; 9.0 minutos):** las 462 fotos, con los mismos pesos que el control (md5).
+  - Filas con confianza ≥ 0.001: E1 1104, E1b 1282, E3 1668, E3b 1256, E4 1340, E4b 1448, E7 1627, COCO 1340, A1 1805, A1b 2329 y A2 1276.
+  - En total, 16 475 filas (2.19 MB). El archivo se leyó de vuelta idéntico.
+- **Commit `b76bad4`** (2026-11-21 19:02:01 −05:00): el script y las salidas del control y de la detección, antes de la lectura.
+- **Lectura (19:03), una sola vez,** con el umbral B congelado de cada modelo:
+
+| Modelo | Umbral B | Fotos con oso con aviso [IC 95 %] | Falsas alarmas [IC 95 %] | Secuencias con oso | Eventos con oso |
+|---|---|---|---|---|---|
+| E1 | 0.3629 | 328/362 = 0.91 [0.87–0.93] | 4/41 = 0.10 [0.04–0.23] | 33/35 | 13/13 |
+| E1b | 0.4608 | 340/362 = 0.94 [0.91–0.96] | 8/41 = 0.20 [0.10–0.34] | 35/35 | 13/13 |
+| E3 | 0.4037 | 352/362 = 0.97 [0.95–0.98] | 12/41 = 0.29 [0.18–0.44] | 35/35 | 13/13 |
+| E3b | 0.4305 | 343/362 = 0.95 [0.92–0.97] | 11/41 = 0.27 [0.16–0.42] | 35/35 | 13/13 |
+| E4 | 0.2559 | 346/362 = 0.96 [0.93–0.97] | 15/41 = 0.37 [0.24–0.52] | 35/35 | 13/13 |
+| E4b | 0.5009 | 338/362 = 0.93 [0.90–0.96] | 7/41 = 0.17 [0.09–0.31] | 34/35 | 13/13 |
+| E7 | 0.4552 | 336/362 = 0.93 [0.90–0.95] | 8/41 = 0.20 [0.10–0.34] | 34/35 | 13/13 |
+| E6 | 0.8420 | 338/362 = 0.93 [0.90–0.96] | 10/41 = 0.24 [0.14–0.39] | 35/35 | 13/13 |
+| E6b | 0.8213 | 337/362 = 0.93 [0.90–0.95] | 9/41 = 0.22 [0.12–0.37] | 35/35 | 13/13 |
+| COCO | 0.1688 | 315/362 = 0.87 [0.83–0.90] | 4/41 = 0.10 [0.04–0.23] | 33/35 | 13/13 |
+| A1 | 0.7380 | 278/362 = 0.77 [0.72–0.81] | 1/41 = 0.02 [0.00–0.13] | 31/35 | 13/13 |
+| A1b | 0.6419 | 319/362 = 0.88 [0.84–0.91] | 7/41 = 0.17 [0.09–0.31] | 34/35 | 13/13 |
+| A2 | 0.0212 | 338/362 = 0.93 [0.90–0.96] | 11/41 = 0.27 [0.16–0.42] | 35/35 | 13/13 |
+
+  - **Cómo se lee (D27, puntos 3 y 5):** se describe sin declarar diferencias entre modelos. Las 403 fotos vienen de 35 secuencias y 13 eventos.
+  - **E1:** avisa en 0.91 de las fotos con oso, en 33 de 35 secuencias y en los 13 eventos, con 4 falsas alarmas de 41. Las dos secuencias sin aviso son una de 3902 y una de 3907.
+  - **Todos los modelos** avisan en los 13 eventos. Por imagen avisan entre 0.77 (A1) y 0.97 (E3). Dan entre 1 (A1) y 15 (E4) falsas alarmas de 41.
+  - **Por ubicación:**
+    - Las fotos sin aviso se concentran en 3902 (44 fotos con oso). La mayoría de los modelos pierde de 12 a 26; E3 pierde 3 y A1, 42.
+    - Las falsas alarmas salen casi todas de 3429 y 3430, que tienen 26 de las 41 fotos sin oso: 100 de las 107 que suman los 13 modelos.
+  - **Color o escala de grises:** la partición está mezclada con la ubicación, así que no se lee como efecto del color.
+    - En WCS, escala de grises no es noche.
+    - 3429 es toda en gris, y 3902 tiene 39 de sus 44 fotos con oso en color.
+    - E1 avisa en 96 de 126 fotos en color y en 232 de 236 en gris. Al menos 21 de las 30 fotos en color que pierde E1 son de 3902.
+  - **Noche** (16 fotos con oso): se reporta sin interpretar. E1, 16 de 16; COCO, 10 de 16.
+  - Las tablas por partición y por ubicación están en `salida_wcs_lectura.txt`, y el detalle por evento, secuencia y foto, en `wcs_metricas.csv` y `wcs_por_foto.csv`.
+  - No cambió ningún umbral ni modelo (D27, punto 6).
+- **Commit `9da7776`** (2026-11-21 19:08:06 −05:00): la lectura.
+- **Se declara** (nota del 21 de noviembre en D27): el script se escribió después de la lectura de prueba, aunque el punto 9.1 lo pedía antes. No hizo ninguna elección que dependa de prueba.
+
+**md5 de los archivos de `docs/modelado/eval_final/wcs/`** (21 de noviembre, después de la lectura; todos en git):
+
+| Archivo | md5 |
+|---|---|
+| `detecciones_wcs_ultralytics.csv` | `7a39b288510959ba895163e72d68ea5e` |
+| `salida_wcs_control.txt` | `be2f32f4ddf09ab31f395ef6b0b63512` |
+| `salida_wcs_detectar.txt` | `b090cf58fb2d21a70ac40c4d0dcd3b4d` |
+| `salida_wcs_lectura.txt` | `aaa21efa9f04661667136a596367796a` |
+| `wcs_control_cpu_val.csv` | `fe923665d49931b7ab01cb1a20869b42` |
+| `wcs_fotos.csv` | `a9078cf378021813156cee122f1cbce8` |
+| `wcs_metricas.csv` | `158708c2472a37d49185305114f44721` |
+| `wcs_por_foto.csv` | `be06204c0e3f675fc83e62ddb6512377` |
+| `wcs_registro.csv` | `e9015cdda55c11ffec7ef739ee6770ac` |
+
+Los md5 de los 11 archivos de pesos de YOLO26 están en `wcs_registro.csv` (fase de control). La detección comprobó que eran los mismos.
+
+- **WCS se usó una sola vez, como fija D27.** Queda el análisis de errores sobre prueba (punto 9.7).
+
+### Análisis de errores sobre prueba (2026-11-21)
+
+- **Protocolo:** D27, punto 9.7: el mismo método que en validación (tamaño del oso, coincidencia entre modelos, causas a la vista y falsas alarmas por especie del negativo). Se lee con los puntos 5 y 6: se describe, no se declara ninguna diferencia y no cambia ningún umbral ni modelo. Lo que se aprenda puede orientar la iteración 2, y se declara.
+- **Pregunta guía:** ¿qué fotos con oso pierde E1 en ENA24 (10 de 145), y son las mismas en todos los modelos?
+- **Herramienta:** `scripts/listar_errores.py` versión 2 (md5 `07816abcf2e8ba7e5a06924fd778cbf2`), en el equipo del estudiante (Python 3.14.2, pandas 3.0.0, numpy 2.4.2, Pillow 12.1.0), con las salidas del cuaderno v5 y los umbrales de `umbrales_congelados.csv`. No se corrió ningún modelo: usa las detecciones guardadas el 20 de noviembre. Comando: `python scripts\listar_errores.py --conjunto test --dir docs\modelado\eval_final --modelos E1 E1b E3 E3b E4 E4b E7 E6 E6b`.
+- **Pruebas antes de usarlo,** en el entorno de Claude (Python 3.14.6, pandas 3.0.0, numpy 2.4.2, Pillow 13.0.0):
+  - dos bancos sintéticos con los conteos del informe de preparación, armados con funciones copiadas de `calcular_umbral.py` versión 3 y del cuaderno v5, y un verificador aparte que rehace la tabla sin pandas;
+  - 19 casos, caminos normales y de fallo, todos con el código de salida esperado;
+  - con archivos como los de septiembre, repite byte a byte la tabla, las copias y los mosaicos de la versión 1.
+  
+  En el equipo del estudiante repite `errores_val.csv` (md5 `d547362b3d8665ddc819125695794c6c`). Su resumen repite además las tablas de validación que en esta parte 2 se escribieron a mano: las 22 fotos que pierde E1, las falsas alarmas por tipo de negativo y la sensibilidad de E1 al umbral.
+- **Decisiones previas,** escritas en el mensaje del commit del script (`08d254f`, 2026-11-21 21:13:19 −05:00), antes de correrlo sobre prueba. Las propuso Claude; el estudiante, con poco tiempo, delegó en Claude la decisión.
+  1. Cuentan los 9 modelos principales (E1, E1b, E3, E3b, E4, E4b, E7, E6 y E6b). COCO y la ablación no cumplen la regla B y taparían el conteo.
+  2. Se lee con los puntos 5 y 6 de D27.
+  3. Las causas se clasifican a ojo sobre los mosaicos, con las categorías de validación, una principal por foto.
+  4. Las etiquetas dudosas se anotan y no se corrigen.
+- **Control: pasa.**
+  - Las cuatro entradas tienen el md5 registrado: `umbral_imagenes.csv` (`3832639094404d6d0b748a45ecbafadf`), `umbral_detecciones.csv.gz` (`40d97752af98b361808d16b4f93b1afc`), `umbral_opcion_b_test.csv` (`73a32e7a4d03fd5d1f91d4479e181ec6`) y `umbrales_congelados.csv` (`5d63222c5a786d09105445ca7d346bb5`).
+  - 578 fotos de prueba: 313 con oso y 349 cajas; 318 de ENA24 y 260 de iNaturalist. Coinciden con el informe de preparación.
+  - Los umbrales y los conteos de los 9 modelos son los de `umbral_opcion_b_test.csv`, en ENA24 y en iNaturalist.
+  - El tamaño de cada foto es el de `umbral_imagenes.csv`. Las 318 fotos de ENA24 están en `ena24.json`, y los 77 negativos de otras especies de iNaturalist, en su registro de licencias.
+- **Salidas** (commit `df8e33f`, 2026-11-21 21:32:30 −05:00):
+  - `docs/modelado/eval_final/errores_test.csv`: 92 fotos, 68 con oso y 24 sin oso;
+  - `salida_errores_test.txt`: el resumen;
+  - `causas_errores_test.csv`: la causa de cada foto, con una nota y una columna de dudas;
+  - en `data/errores_test/`, las copias dibujadas y 8 mosaicos (fuera de git por `*.jpg`).
+
+Fotos con oso sin aviso, por modelo:
+
+| | E1 | E1b | E3 | E3b | E4 | E4b | E7 | E6 | E6b |
+|---|---|---|---|---|---|---|---|---|---|
+| ENA24 de día (59) | 6 | 5 | 3 | 4 | 3 | 4 | 2 | 4 | 3 |
+| ENA24 de noche (86) | 4 | 6 | 7 | 4 | 5 | 7 | 6 | 4 | 5 |
+| iNaturalist (168) | 12 | 10 | 9 | 12 | 9 | 15 | 11 | 11 | 9 |
+
+Falsas alarmas, por modelo:
+
+| | E1 | E1b | E3 | E3b | E4 | E4b | E7 | E6 | E6b |
+|---|---|---|---|---|---|---|---|---|---|
+| ENA24 de día (62) | 3 | 3 | 6 | 2 | 4 | 3 | 2 | 1 | 0 |
+| ENA24 de noche (111) | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 0 | 0 |
+| iNaturalist (92) | 1 | 2 | 4 | 2 | 5 | 2 | 4 | 1 | 3 |
+
+Fotos distintas con error, según en cuántos de los 9 modelos fallan:
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Con oso, ENA24 de día | 7 | 4 | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 14 |
+| Con oso, ENA24 de noche | 8 | 6 | 2 | 1 | 1 | 1 | 1 | 0 | 0 | 20 |
+| Con oso, iNaturalist | 15 | 5 | 3 | 4 | 3 | 0 | 1 | 1 | 2 | 34 |
+| Sin oso, ENA24 de día | 4 | 2 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 9 |
+| Sin oso, ENA24 de noche | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
+| Sin oso, iNaturalist | 6 | 3 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 12 |
+
+Con los mismos 6 YOLO26 de validación (E1, E1b, E3, E3b, E4 y E4b), para comparar con la tabla de validación:
+
+| Fotos con oso | 1 | 2 | 3 | 4 | 5 | 6 | Total |
+|---|---|---|---|---|---|---|---|
+| Prueba, ENA24 de día | 7 | 2 | 1 | 0 | 1 | 1 | 12 |
+| Prueba, ENA24 de noche | 9 | 4 | 2 | 1 | 0 | 1 | 17 |
+| Prueba, iNaturalist | 12 | 7 | 1 | 4 | 2 | 2 | 28 |
+| Prueba, total | 28 | 13 | 4 | 5 | 3 | 4 | 57 |
+| Validación, total | 26 | 8 | 4 | 7 | 4 | 7 | 56 |
+
+Fotos sin oso con alarma en alguno de los 6: 21 en prueba (10, 4, 0, 1, 3 y 3 según fallen en 1 a 6 modelos) y 23 en validación (12, 3, 3, 1, 1 y 3).
+
+Tamaño del oso: lado menor de la caja más pequeña de la foto, en píxeles tal como lo ve la red a 640. En prueba, "perdidas por algún modelo" es entre los 9 modelos; en validación era entre 6.
+
+| | < 16 | 16–32 | 32–64 | ≥ 64 |
+|---|---|---|---|---|
+| ENA24, todas las fotos con oso | 0 | 2 | 9 | 134 |
+| ENA24, perdidas por algún modelo | 0 | 0 | 0 | 34 |
+| ENA24, perdidas por E1 | 0 | 0 | 0 | 10 |
+| iNaturalist, todas las fotos con oso | 2 | 12 | 22 | 132 |
+| iNaturalist, perdidas por algún modelo | 1 | 6 | 6 | 21 |
+| iNaturalist, perdidas por E1 | 1 | 2 | 2 | 7 |
+
+- **Causas** (clasificación a ojo sobre los mosaicos, hecha por Claude; detalle foto por foto en `causas_errores_test.csv`):
+
+| Causa | ENA24, algún modelo | iNat, algún modelo | ENA24, E1 | iNat, E1 |
+|---|---|---|---|---|
+| Muy cerca, primer plano o cortado por el borde | 29 | 4 | 10 | 1 |
+| Lejano | 3 | 10 | 0 | 3 |
+| Tapado | 0 | 10 | 0 | 4 |
+| Sin causa evidente | 1 | 7 | 0 | 3 |
+| Poca visibilidad | 0 | 3 | 0 | 1 |
+| Otra (una rama desenfocada delante del lente) | 1 | 0 | 0 | 0 |
+| Total | 34 | 34 | 10 | 12 |
+
+  - Con los mismos 6 YOLO26, frente a validación:
+    - ENA24: en prueba, 29 fotos (muy cerca o cortado 27, lejano 1, otra 1); en validación, 22 (muy cerca o cortado 14, mancha de luz 1, a pleno sol 3, lejanos 2, otros 2).
+    - iNaturalist: en prueba, 28 (tapado 9, lejano 9, sin causa evidente 5, primer plano o cortado 3, poca visibilidad 2); en validación, 34 (tapados 13, poca visibilidad 8, lejanos 5, primer plano 3, nadando 1, sin causa evidente 4).
+  - 13 de las 34 fotos de ENA24 son de una misma cámara, NRC130 (según la marca impresa en las fotos), en 5 tandas de archivos con numeración seguida. En casi todas, el oso pasa pegado al lente. 4 de las 10 que pierde E1 son de esa cámara.
+  - Los osos lejanos de iNaturalist están en paisaje abierto: acantilados, laderas, páramo o el borde de un camino. Los 3 de ENA24 (uno entre la hierba y dos de noche, de la misma ráfaga) miden 64 px o más a 640; los pierde RT-DETRv3 con sus dos semillas, y E1 no.
+- **Las 10 fotos de ENA24 que pierde E1** (la pregunta guía): 6 de día y 4 de noche. Las 10 son osos pegados al lente o cortados por el borde, de 79 a 456 px de lado menor a 640. No son las mismas en todos los modelos: una (`ena24_9621`) falla en los 9, dos (`ena24_9016` y `ena24_9094`) solo en E1, y las otras 7 en 2 a 7 modelos.
+- **Las 3 fotos con oso que fallan en los 9 modelos:**
+  - `ena24_9621`: pegado al lente y desenfocado; es de la misma visita que otras tres fotos perdidas;
+  - `inat_324591523_587527930`: echado en una rama que lo tapa en parte, en una foto tomada por binoculares;
+  - `inat_47272875_74973262`: entre hojas y con neblina; apenas se ve.
+- **E1 frente a RT-DETRv3:**
+  - De las 22 fotos que pierde E1, RT-DETRv3 avisa en 15 con sus dos semillas.
+  - RT-DETRv3 pierde con sus dos semillas 13 fotos con oso, y E1 avisa en 8 de ellas. Las otras 5 las pierden los dos: las 3 que fallan en todos, `inat_175460020_304936660` (un oso en un acantilado) e `inat_58910805_94086278`.
+  - En total aciertan casi lo mismo (E1 291 de 313; E6 294 y E6b 296), y por imagen no se declara ninguna diferencia (D27, punto 5).
+- **Falsas alarmas de E1** (7 fotos):
+
+| Copia | Archivo | Negativo | Confianza de E1 | Modelos con alarma (de 9) |
+|---|---|---|---|---|
+| 069 | `ena24_5212` | Perro (ENA24, de día) | 0.7927 | 6 |
+| 070 | `ena24_5604` | Perro (ENA24, de día) | 0.7442 | 5 |
+| 071 | `ena24_8398` | Cuervo americano (ENA24, de día) | 0.6451 | 5 |
+| 078 | `ena24_5649` | Perro (ENA24, de noche) | 0.9089 | 7 |
+| 079 | `ena24_5651` | Perro (ENA24, de noche) | 0.9055 | 7 |
+| 080 | `ena24_5652` | Perro (ENA24, de noche) | 0.8990 | 7 |
+| 091 | `inatneg_380156256_695462492` | Lobo de páramo (iNat) | 0.6893 | 1 |
+
+  Las tres de noche son de una misma ráfaga, con un perro oscuro y lejano, y disparan en los 7 YOLO26, no en RT-DETRv3. Ninguna foto sin oso tiene alarma en los 9 modelos. De las 24 fotos sin oso con alarma en algún modelo, en 23 la caja cae sobre un animal y en una, sobre una sombra junto a un barril.
+
+Falsas alarmas por tipo de negativo (fotos de prueba):
+
+| Negativo | Fotos | Con alarma en algún modelo | Con alarma en E1 |
+|---|---|---|---|
+| Perro (ENA24) | 38 | 8 | 5 |
+| Tapir de montaña (iNat) | 11 | 6 | 0 |
+| Lince rojo (ENA24) | 55 | 2 | 0 |
+| Puma (iNat) | 17 | 2 | 0 |
+| Perro (iNat) | 5 | 2 | 0 |
+| Lobo de páramo (iNat) | 11 | 1 | 1 |
+| Venado de cola blanca (iNat) | 7 | 1 | 0 |
+| Cuervo americano (ENA24) | 2 | 1 | 1 |
+| Ardilla listada (ENA24) | 1 | 1 | 0 |
+| Coyote, venado, vaca, oveja, caballo, gato, rastros y paisajes, y otras | 118 | 0 | 0 |
+
+- **Sensibilidad de E1 al umbral** (informativa: el umbral no cambia, D27 punto 6). Fotos con alguna caja por encima del umbral, aunque la caja no caiga sobre el oso:
+
+| Umbral | Con oso, ENA24 | Con oso, iNat | Con oso, total | Falsas alarmas ENA24 | Falsas alarmas iNat |
+|---|---|---|---|---|---|
+| 0.3629 (regla B) | 135/145 | 156/168 | 291/313 | 6/173 | 1/92 |
+| 0.20 | 138/145 | 160/168 | 298/313 | 7/173 | 1/92 |
+| 0.10 | 140/145 | 160/168 | 300/313 | 7/173 | 4/92 |
+| 0.05 | 142/145 | 162/168 | 304/313 | 7/173 | 5/92 |
+| 0.01 | 144/145 | 162/168 | 306/313 | 12/173 | 13/92 |
+
+**Lectura** (se describe; D27, puntos 5 y 6):
+- **La pregunta guía.** En ENA24, las 10 fotos que pierde E1 son osos pegados al lente o cortados por el borde, ninguno pequeño. En validación eran 5 de 7. No son las mismas en todos los modelos: solo una falla en los 9.
+- **Coincidencia entre modelos.** Con los mismos 6 YOLO26, el patrón de validación se repite: la mitad de las fotos perdidas falla en un solo modelo (28 de 57; en validación, 26 de 56), es decir, queda cerca del umbral. En prueba fallan menos fotos en los 6 (4 frente a 7).
+- **Las arquitecturas fallan en fotos distintas.** RT-DETRv3 avisa en 15 de las 22 fotos que pierde E1, pero pierde otras en las que E1 avisa, entre ellas los 3 osos lejanos de ENA24.
+- **iNaturalist.** Las fotos perdidas son osos tapados, lejanos en paisaje abierto o con poca visibilidad, como en validación. Hay más osos lejanos que en validación (con los 6 YOLO26, 9 frente a 5), y prueba tiene más osos pequeños en iNaturalist (14 de menos de 32 px, frente a 6).
+- **Falsas alarmas.** En prueba, los perros oscuros: disparan 8 de 38 perros de ENA24, frente a 1 de 34 en validación. El tapir de montaña sigue disparando (6 de 11 fotos en algún modelo, ninguna en E1). La vaca y el gato, que disparaban en validación, no disparan en prueba (11 y 5 fotos).
+- **Sensibilidad.** Como en validación, en la mayoría de las fotos perdidas E1 pone una caja débil: con 0.05 avisaría en 142 de las 145 fotos con oso de ENA24, con una falsa alarma más en ENA24 y cuatro más en iNaturalist. No se usa para nada: el umbral no cambia.
+
+**Lo que puede orientar la iteración 2** (se declara; no cambia nada de la iteración 1):
+- En cámara trampa, el fallo típico es el oso pegado al lente o cortado por el borde, no el oso pequeño. El material etiquetado debería tener ejemplos así. D20 se sostiene para cámara trampa.
+- Perros oscuros y tapir como negativos, si los hay en las cámaras (pregunta 27). Ya estaba en el plan (`PLAN_FASES_SIGUIENTES.md`, sección 6, paso 4).
+- Osos lejanos en paisaje abierto: si las cámaras de Angochagua miran páramo abierto, se reconsidera D20, como ella misma prevé.
+- YOLO26 y RT-DETRv3 fallan en fotos distintas. D19 no cambia.
+
+**Salvedades:**
+- La clasificación de causas es a ojo y la hizo Claude. Marcó 7 como dudosas entre dos categorías (copias 004, 014, 035, 038, 054, 060 y 061). Ninguna es de las 10 fotos de ENA24 que pierde E1; dos son de iNaturalist y E1 las pierde (035 y 038).
+- Las fotos no son independientes: hay ráfagas y una cámara (NRC130) con 13 de las 34 fotos perdidas de ENA24. Las cámaras de ENA24 de prueba también aparecen en entrenamiento (D13).
+- **Prueba tiene dos pares de fotos repetidas.** Cada par está entero en prueba, así que no hay fuga, pero cada foto cuenta dos veces. Tienen las mismas confianzas en los 9 modelos y el mismo tamaño:
+  - un oso subido en dos observaciones: `inat_285192120_512613584` e `inat_285237118_512690775`;
+  - un puma: `inatneg_333464688_605408035` e `inatneg_333464688_605408297`.
+- El oso de ese par está de pie sobre una rejilla metálica. iNaturalist no lo marca como cautivo (el filtro de la descarga lo habría excluido). Se anota sin cambiar nada.
+- En las fotos con varios osos, el tamaño es el del más pequeño.
+- `listar_errores.py` llegó después de la lectura de prueba, aunque el punto 9.1 de D27 lo pedía antes (ya declarado en la nota del 21 de noviembre en D27). Las decisiones de este análisis se fijaron antes de correrlo sobre prueba.
+- Son resultados de la iteración 1 sobre datos proxy.
+
+**md5 de los archivos nuevos** (21 de noviembre, después del análisis):
+
+| Archivo | md5 | En git |
+|---|---|---|
+| `scripts/listar_errores.py` (versión 2) | `07816abcf2e8ba7e5a06924fd778cbf2` | sí (`08d254f`) |
+| `docs/modelado/eval_final/errores_test.csv` | `c3e3fba6a410d703143e3a38f9db1869` | sí (`df8e33f`) |
+| `docs/modelado/eval_final/salida_errores_test.txt` | `2a14b54a8f252e6a9d240992b5e4cfa6` | sí (`df8e33f`) |
+| `docs/modelado/eval_final/causas_errores_test.csv` | `d29050d588f2f90009b0268e3d22b5bd` | sí (`df8e33f`) |
+
+- **Con esto se completa el punto 9 de D27.** El conjunto de prueba y WCS no se volvieron a usar para nada más.
+
 ---
